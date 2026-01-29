@@ -4,17 +4,15 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Package,
-  Layers,
   ClipboardList,
-  Truck,
-  Users,
   Settings,
   ChevronLeft,
   ChevronRight,
   Box,
-  FileText,
   BarChart3,
   AlertTriangle,
+  DollarSign,
+  Warehouse,
 } from "lucide-react";
 
 interface NavItem {
@@ -27,50 +25,68 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: "驾驶舱",
+    title: "首页",
     icon: LayoutDashboard,
     href: "/",
   },
   {
-    title: "产品中心",
+    title: "产品枢纽",
     icon: Package,
     href: "/products",
     children: [
       { title: "产品目录", href: "/products" },
       { title: "白皮书管理", href: "/products/whitepaper" },
-      { title: "ProductCode", href: "/products/codes" },
+      { title: "组装池管理", href: "/products/poolkeys" },
+      { title: "SOP管理", href: "/products/sop" },
     ],
   },
   {
-    title: "运营中心",
-    icon: Layers,
-    href: "/operations",
-    children: [
-      { title: "PoolKey管理", href: "/operations/poolkeys" },
-      { title: "SOP管理", href: "/operations/sop" },
-    ],
-  },
-  {
-    title: "订单管理",
+    title: "履约中心",
     icon: ClipboardList,
-    href: "/orders",
-    badge: 12,
+    href: "/fulfillment",
+    children: [
+      { title: "订单管理", href: "/fulfillment/orders" },
+      { title: "调度台", href: "/fulfillment/dispatch" },
+      { title: "履约执行", href: "/fulfillment/execution" },
+    ],
   },
   {
-    title: "供应商管理",
-    icon: Truck,
-    href: "/suppliers",
+    title: "价格中心",
+    icon: DollarSign,
+    href: "/pricing",
+    children: [
+      { title: "价格管理", href: "/pricing/management" },
+      { title: "报价管理", href: "/pricing/quotes" },
+    ],
+  },
+  {
+    title: "库存中心",
+    icon: Warehouse,
+    href: "/inventory",
+    children: [
+      { title: "需求预测", href: "/inventory/forecast" },
+      { title: "库存计划", href: "/inventory/planning" },
+      { title: "临时采买", href: "/inventory/procurement" },
+    ],
   },
   {
     title: "异常中心",
     icon: AlertTriangle,
     href: "/exceptions",
     badge: 3,
+    children: [
+      { title: "异常监控", href: "/exceptions/monitor" },
+      { title: "异常处理", href: "/exceptions/handling" },
+    ],
   },
   {
-    title: "数据分析",
+    title: "报表中心",
     icon: BarChart3,
-    href: "/analytics",
+    href: "/reports",
+    children: [
+      { title: "运营洞察", href: "/reports/insights" },
+      { title: "报表列表", href: "/reports/list" },
+    ],
   },
 ];
 
