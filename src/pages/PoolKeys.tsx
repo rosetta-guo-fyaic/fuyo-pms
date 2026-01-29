@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PoolKeyDialog } from "@/components/poolkeys/PoolKeyDialog";
 
 interface PoolKey {
   id: string;
@@ -144,6 +145,8 @@ const hazTypeLabels: Record<string, string> = {
 export default function PoolKeys() {
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit" | "view">("create");
 
   const filteredPoolKeys = poolKeys.filter((pk) => {
     const matchesSearch =
@@ -153,6 +156,11 @@ export default function PoolKeys() {
       typeFilter === "all" || pk.poolKeyType === typeFilter;
     return matchesSearch && matchesType;
   });
+
+  const handleCreate = () => {
+    setDialogMode("create");
+    setDialogOpen(true);
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -164,11 +172,17 @@ export default function PoolKeys() {
             管理组装池编码，包含LCL动态池和FCL固定批次
           </p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={handleCreate}>
           <Plus className="h-4 w-4" />
           新建PoolKey
         </Button>
       </div>
+
+      <PoolKeyDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        mode={dialogMode}
+      />
 
       {/* Statistics Cards */}
       <div className="grid gap-4 md:grid-cols-4">

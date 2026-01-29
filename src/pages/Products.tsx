@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProductDialog, ProductData } from "@/components/products/ProductDialog";
 
 interface Product {
   id: string;
@@ -146,6 +147,9 @@ const loadFormLabels: Record<string, string> = {
 export default function Products() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"create" | "edit" | "view">("create");
+  const [selectedProduct, setSelectedProduct] = useState<ProductData | undefined>();
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
@@ -155,6 +159,44 @@ export default function Products() {
       statusFilter === "all" || product.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const handleCreate = () => {
+    setSelectedProduct(undefined);
+    setDialogMode("create");
+    setDialogOpen(true);
+  };
+
+  const handleView = (product: Product) => {
+    setSelectedProduct({
+      productCode: product.productCode,
+      productName: product.productName,
+      productType: "Transport",
+      ownerTenant: "Didadi",
+      ownerDept: "B2B_Center",
+      version: product.version,
+      status: product.status,
+      transportMode: product.mainLeg as any,
+      incoterms: "DDP",
+      unit: "CBM",
+      originRegion: [product.origin],
+      destRegion: [product.destination],
+      cargoType: ["General"],
+      estTransitTime: "35-40天",
+      timeBenchmark: "ETD",
+      cutOffTime: "每周五 18:00",
+      minMarginRate: "15%",
+      salesChannel: ["Direct"],
+      assemblyRules: [],
+      linkedSOP: "SOP-EU-SEA-LCL-001",
+    });
+    setDialogMode("view");
+    setDialogOpen(true);
+  };
+
+  const handleEdit = (product: Product) => {
+    handleView(product);
+    setDialogMode("edit");
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -166,11 +208,18 @@ export default function Products() {
             管理所有ProductCode产品编码，支持搜索、筛选和编辑
           </p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={handleCreate}>
           <Plus className="h-4 w-4" />
           新建产品
         </Button>
       </div>
+
+      <ProductDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        mode={dialogMode}
+        product={selectedProduct}
+      />
 
       {/* Statistics Cards */}
       <div className="grid gap-4 md:grid-cols-4">
@@ -303,11 +352,11 @@ export default function Products() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="gap-2">
+                        <DropdownMenuItem className="gap-2" onClick={() => handleView(product)}>
                           <Eye className="h-4 w-4" />
                           查看详情
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2">
+                        <DropdownMenuItem className="gap-2" onClick={() => handleEdit(product)}>
                           <Edit className="h-4 w-4" />
                           编辑
                         </DropdownMenuItem>
