@@ -301,18 +301,22 @@ export default function SOPManagement() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <CardTitle className="text-base">{sop.name}</CardTitle>
-                    <Badge variant="secondary">{sop.version}</Badge>
+                    <span className="inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold bg-secondary text-secondary-foreground">
+                      {sop.version}
+                    </span>
                   </div>
                   <p className="text-sm font-mono text-muted-foreground">
                     {sop.sopId}
                   </p>
                 </div>
-                <Badge
-                  variant="outline"
-                  className={statusConfig[sop.status].className}
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold",
+                    statusConfig[sop.status].className
+                  )}
                 >
                   {statusConfig[sop.status].label}
-                </Badge>
+                </span>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -335,9 +339,12 @@ export default function SOPManagement() {
                 <span className="text-sm text-muted-foreground">适用产品</span>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {sop.applicableProducts.map((product) => (
-                    <Badge key={product} variant="outline" className="text-xs font-mono">
+                    <span 
+                      key={product} 
+                      className="inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-mono"
+                    >
                       {product}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               </div>
@@ -364,23 +371,23 @@ export default function SOPManagement() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem className="gap-2">
-                      <Eye className="h-4 w-4" />
+                    <DropdownMenuItem>
+                      <Eye className="mr-2 h-4 w-4" />
                       查看详情
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-2">
-                      <Edit className="h-4 w-4" />
+                    <DropdownMenuItem>
+                      <Edit className="mr-2 h-4 w-4" />
                       编辑
                     </DropdownMenuItem>
                     {sop.status === "pending" && (
-                      <DropdownMenuItem className="gap-2 text-success">
-                        <CheckCircle className="h-4 w-4" />
+                      <DropdownMenuItem className="text-success">
+                        <CheckCircle className="mr-2 h-4 w-4" />
                         签核
                       </DropdownMenuItem>
                     )}
                     {sop.status === "active" && (
-                      <DropdownMenuItem className="gap-2 text-warning">
-                        <RotateCcw className="h-4 w-4" />
+                      <DropdownMenuItem className="text-warning">
+                        <RotateCcw className="mr-2 h-4 w-4" />
                         回滚
                       </DropdownMenuItem>
                     )}
