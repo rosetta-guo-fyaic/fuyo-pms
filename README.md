@@ -1,73 +1,119 @@
-# Welcome to your Lovable project
+# PMS 产品管理系统 (Product Management System)
 
-## Project info
+一个功能完整的产品全生命周期管理系统，涵盖产品中心、履约中心、价格中心、库存中心、异常中心和报表中心。
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 系统架构
 
-## How can I edit this code?
+### 核心模块
 
-There are several ways of editing your application.
+| 模块 | 功能 | 关键页面 |
+|------|------|----------|
+| **首页 (Dashboard)** | 经营驾驶舱，展示核心KPI、图表和异常预警 | Dashboard.tsx |
+| **产品枢纽** | 产品目录、白皮书、PoolKey、SOP管理 | Products, Whitepaper, PoolKeys, SOPManagement |
+| **履约中心** | 订单管理、调度台、SOP执行 | Orders, Dispatch, Execution |
+| **价格中心** | 四层洋葱定价模型、报价审批流程 | PriceManagement, QuoteManagement |
+| **库存中心** | 需求预测、库存三道防线、临采管理 | Forecast, InventoryPlanning, Procurement |
+| **异常中心** | 实时监控、工单处理 | ExceptionMonitor, ExceptionHandling |
+| **报表中心** | BI分析、报表列表 | ReportInsights, ReportList |
 
-**Use Lovable**
+### 技术栈
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- **前端框架**: React 18 + TypeScript
+- **构建工具**: Vite
+- **UI组件库**: shadcn/ui + Radix UI
+- **样式方案**: Tailwind CSS
+- **图表库**: Recharts
+- **路由**: React Router v6
+- **状态管理**: TanStack Query
 
-Changes made via Lovable will be committed automatically to this repo.
+## 项目结构
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+src/
+├── components/
+│   ├── dashboard/        # 仪表盘组件
+│   ├── layout/           # 布局组件 (Header, Sidebar, MainLayout)
+│   ├── orders/           # 订单相关组件
+│   ├── poolkeys/         # PoolKey组件
+│   ├── products/         # 产品组件
+│   └── ui/               # shadcn/ui 基础组件
+├── hooks/                # 自定义Hooks
+├── lib/                  # 工具函数
+├── pages/                # 页面组件
+│   ├── Dashboard.tsx     # 首页驾驶舱
+│   ├── Products.tsx      # 产品目录
+│   ├── Orders.tsx        # 订单管理
+│   ├── Dispatch.tsx      # 调度台
+│   ├── Execution.tsx     # SOP执行
+│   ├── PriceManagement.tsx    # 价格管理
+│   ├── QuoteManagement.tsx    # 报价管理
+│   ├── Forecast.tsx           # 需求预测
+│   ├── InventoryPlanning.tsx  # 库存计划
+│   ├── Procurement.tsx        # 临采管理
+│   ├── ExceptionMonitor.tsx   # 异常监控
+│   ├── ExceptionHandling.tsx  # 异常处理
+│   ├── ReportInsights.tsx     # 报表洞察
+│   └── ...
+└── App.tsx               # 路由配置
 ```
 
-**Edit a file directly in GitHub**
+## 快速开始
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### 环境要求
 
-**Use GitHub Codespaces**
+- Node.js 18+
+- npm 或 bun
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### 安装依赖
 
-## What technologies are used for this project?
+```bash
+npm install
+# 或
+bun install
+```
 
-This project is built with:
+### 启动开发服务器
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```bash
+npm run dev
+# 或
+bun dev
+```
 
-## How can I deploy this project?
+### 构建生产版本
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+```bash
+npm run build
+```
 
-## Can I connect a custom domain to my Lovable project?
+## 核心功能说明
 
-Yes, you can!
+### 四层洋葱定价模型
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+价格中心实现了完整的四层洋葱定价模型：
+1. **成本层** - 采购成本 + 物流成本
+2. **内部价** - 成本 + 内部利润率
+3. **目录价** - 内部价 + 渠道加成
+4. **成交价** - 目录价 - 折扣/促销
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### 库存三道防线
+
+库存中心实现了三道防线预警机制：
+- **第一道防线**: 安全库存预警
+- **第二道防线**: 最低库存预警
+- **第三道防线**: 紧急采购触发
+
+### SOP执行引擎
+
+履约中心支持完整的SOP流程执行：
+- 节点任务追踪
+- 文档上传与审核
+- 执行进度可视化
+
+## 开发团队
+
+由 [Lovable](https://lovable.dev) AI 辅助开发
+
+## License
+
+MIT License
