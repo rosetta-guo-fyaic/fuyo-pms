@@ -49,8 +49,8 @@ export function OrderTrendChart({ className }: { className?: string }) {
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-medium">订单趋势</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="h-72">
+      <CardContent className="p-2 h-[calc(100%-40px)]">
+        <div className="h-full w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={orderTrendData}>
               <defs>
@@ -116,16 +116,16 @@ export function ProductDistributionChart({ className }: { className?: string }) 
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-medium">产品分布</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="h-72">
+      <CardContent className="p-2 h-[calc(100%-40px)] flex flex-col">
+        <div className="flex-1 w-full min-h-0">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={productDistribution}
                 cx="50%"
                 cy="50%"
-                innerRadius={60}
-                outerRadius={90}
+                innerRadius={40}
+                outerRadius={60}
                 paddingAngle={4}
                 dataKey="value"
               >
@@ -143,15 +143,15 @@ export function ProductDistributionChart({ className }: { className?: string }) 
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-2 flex flex-wrap justify-center gap-4">
+        <div className="mt-1 flex flex-wrap justify-center gap-2">
           {productDistribution.map((item) => (
-            <div key={item.name} className="flex items-center gap-2">
+            <div key={item.name} className="flex items-center gap-1">
               <div
-                className="h-3 w-3 rounded-full"
+                className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: item.color }}
               />
-              <span className="text-sm text-muted-foreground">
-                {item.name} ({item.value}%)
+              <span className="text-[10px] text-muted-foreground">
+                {item.name}
               </span>
             </div>
           ))}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import {
@@ -13,6 +13,10 @@ import {
   AlertTriangle,
   DollarSign,
   Warehouse,
+  ShieldCheck,
+  MapPin,
+  FileText,
+  Users,
 } from "lucide-react";
 
 interface NavItem {
@@ -25,19 +29,20 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: "首页",
+    title: "驾驶舱",
     icon: LayoutDashboard,
     href: "/",
   },
   {
-    title: "产品枢纽",
+    title: "产品中心",
     icon: Package,
     href: "/products",
     children: [
       { title: "产品目录", href: "/products" },
-      { title: "白皮书管理", href: "/products/whitepaper" },
-      { title: "组装池管理", href: "/products/poolkeys" },
-      { title: "SOP管理", href: "/products/sop" },
+      { title: "产品规格管理", href: "/products/specs" },
+      { title: "产品定价", href: "/products/pricing" },
+      { title: "库存管理", href: "/products/inventory" },
+      { title: "资源管理", href: "/products/resources" },
     ],
   },
   {
@@ -45,63 +50,58 @@ const navItems: NavItem[] = [
     icon: ClipboardList,
     href: "/fulfillment",
     children: [
-      { title: "订单管理", href: "/fulfillment/orders" },
-      { title: "调度台", href: "/fulfillment/dispatch" },
-      { title: "履约执行", href: "/fulfillment/execution" },
+      { title: "产品调度", href: "/fulfillment/dispatch" },
+      { title: "关务操作", href: "/fulfillment/customs" },
+      { title: "单证操作", href: "/fulfillment/documents" },
+      { title: "账务操作", href: "/fulfillment/finance" },
+      { title: "异常处理", href: "/fulfillment/exceptions" },
     ],
   },
   {
-    title: "价格中心",
-    icon: DollarSign,
-    href: "/pricing",
+    title: "支持中心",
+    icon: ShieldCheck,
+    href: "/support",
     children: [
-      { title: "价格管理", href: "/pricing/management" },
-      { title: "报价管理", href: "/pricing/quotes" },
+      { title: "财务清算", href: "/support/finance" },
+      { title: "审计审批", href: "/support/audit" },
     ],
   },
   {
-    title: "库存中心",
-    icon: Warehouse,
-    href: "/inventory",
+    title: "配置中心",
+    icon: Settings,
+    href: "/configuration",
     children: [
-      { title: "需求预测", href: "/inventory/forecast" },
-      { title: "库存计划", href: "/inventory/planning" },
-      { title: "临时采买", href: "/inventory/procurement" },
-    ],
-  },
-  {
-    title: "异常中心",
-    icon: AlertTriangle,
-    href: "/exceptions",
-    badge: 3,
-    children: [
-      { title: "异常监控", href: "/exceptions/monitor" },
-      { title: "异常处理", href: "/exceptions/handling" },
-    ],
-  },
-  {
-    title: "报表中心",
-    icon: BarChart3,
-    href: "/reports",
-    children: [
-      { title: "运营洞察", href: "/reports/insights" },
-      { title: "报表列表", href: "/reports/list" },
+      { title: "规则配置", href: "/configuration/rules" },
+      { title: "地址库", href: "/configuration/address" },
+      { title: "系统配置", href: "/configuration/system" },
     ],
   },
 ];
 
-const bottomNavItems: NavItem[] = [
-  {
-    title: "系统设置",
-    icon: Settings,
-    href: "/settings",
-  },
-];
+const bottomNavItems: NavItem[] = [];
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const location = useLocation();
+
+  useEffect(() => {
+    // Check if any item's children match current path and expand it
+    navItems.forEach(item => {
+      if (item.children) {
+        const hasActiveChild = item.children.some(child => {
+          if (child.href === "/") return location.pathname === "/";
+          return location.pathname.startsWith(child.href);
+        });
+        
+        if (hasActiveChild) {
+          setExpandedItems(prev => 
+            prev.includes(item.title) ? prev : [...prev, item.title]
+          );
+        }
+      }
+    });
+  }, [location.pathname]);
 
   const toggleExpand = (title: string) => {
     setExpandedItems((prev) =>
@@ -126,10 +126,8 @@ export function Sidebar() {
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
         {!collapsed && (
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-primary">
-              <Box className="h-5 w-5 text-sidebar-primary-foreground" />
-            </div>
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="Logo" className="h-8 w-8 object-contain" />
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-sidebar-foreground">
                 产品运营
@@ -163,7 +161,7 @@ export function Sidebar() {
                     onClick={() => toggleExpand(item.title)}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                      isActive(item.href) && "bg-sidebar-accent text-sidebar-foreground"
+                      (isActive(item.href) || item.children?.some(child => isActive(child.href))) && "bg-sidebar-primary/10 text-sidebar-primary"
                     )}
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
@@ -185,6 +183,7 @@ export function Sidebar() {
                         <li key={child.href}>
                           <NavLink
                             to={child.href}
+                            end={child.href === item.href}
                             className={({ isActive }) =>
                               cn(
                                 "block rounded-lg px-3 py-2 text-sm text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
@@ -205,7 +204,7 @@ export function Sidebar() {
                   className={({ isActive }) =>
                     cn(
                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                      isActive && "bg-sidebar-accent text-sidebar-foreground"
+                      isActive && "bg-sidebar-primary/10 text-sidebar-primary"
                     )
                   }
                 >
@@ -237,7 +236,7 @@ export function Sidebar() {
                 className={({ isActive }) =>
                   cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
-                    isActive && "bg-sidebar-accent text-sidebar-foreground"
+                    isActive && "bg-sidebar-primary/10 text-sidebar-primary"
                   )
                 }
               >

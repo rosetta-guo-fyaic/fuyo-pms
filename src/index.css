@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,8 +8,6 @@
   产品运营管理系统 - 企业级设计系统
   风格: 专业商务 / 深蓝主色调 / 数据驱动
 */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
@@ -62,14 +62,14 @@
     --radius: 0.5rem;
     
     /* 侧边栏 */
-    --sidebar-background: 213 50% 15%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 199 89% 48%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 12 90% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 213 50% 20%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 213 50% 25%;
-    --sidebar-ring: 199 89% 48%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 12 90% 55%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 12 90% 55%;
     
     /* 渐变 */
     --gradient-primary: linear-gradient(135deg, hsl(213, 50%, 23%) 0%, hsl(213, 50%, 35%) 100%);

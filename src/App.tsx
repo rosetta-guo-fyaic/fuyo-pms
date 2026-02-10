@@ -6,22 +6,28 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
+import ProductCreate from "./pages/ProductCreate";
+import ProductSpecs from "./pages/ProductSpecs";
+import ProductPricing from "./pages/ProductPricing";
+import ProductInventory from "./pages/ProductInventory";
+import ResourceManagement from "./pages/ResourceManagement";
 import Whitepaper from "./pages/Whitepaper";
 import PoolKeys from "./pages/PoolKeys";
 import SOPManagement from "./pages/SOPManagement";
-import Orders from "./pages/Orders";
-import Dispatch from "./pages/Dispatch";
+import ProductDispatch from "./pages/ProductDispatch";
+import CustomsOperations from "./pages/CustomsOperations";
+import DocumentOperations from "./pages/DocumentOperations";
+import FinancialOperations from "./pages/FinancialOperations";
+import ExceptionHandling from "./pages/ExceptionHandling";
+import SupportFinance from "./pages/SupportFinance";
+import SupportAudit from "./pages/SupportAudit";
 import Execution from "./pages/Execution";
 import PriceManagement from "./pages/PriceManagement";
 import QuoteManagement from "./pages/QuoteManagement";
-import Forecast from "./pages/Forecast";
-import InventoryPlanning from "./pages/InventoryPlanning";
-import Procurement from "./pages/Procurement";
 import ExceptionMonitor from "./pages/ExceptionMonitor";
-import ExceptionHandling from "./pages/ExceptionHandling";
-import ReportInsights from "./pages/ReportInsights";
-import ReportList from "./pages/ReportList";
-import SystemSettings from "./pages/SystemSettings";
+import RuleConfiguration from "./pages/configuration/RuleConfiguration";
+import AddressLibrary from "./pages/configuration/AddressLibrary";
+import SystemConfiguration from "./pages/configuration/SystemConfiguration";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,34 +45,30 @@ const App = () => (
             
             {/* 产品枢纽 */}
             <Route path="/products" element={<Products />} />
+            <Route path="/products/create" element={<ProductCreate />} />
+            <Route path="/products/specs" element={<ProductSpecs />} />
+            <Route path="/products/pricing" element={<ProductPricing />} />
+            <Route path="/products/inventory" element={<ProductInventory />} />
+            <Route path="/products/resources" element={<ResourceManagement />} />
             <Route path="/products/whitepaper" element={<Whitepaper />} />
             <Route path="/products/poolkeys" element={<PoolKeys />} />
             <Route path="/products/sop" element={<SOPManagement />} />
             
             {/* 履约中心 */}
-            <Route path="/fulfillment/orders" element={<Orders />} />
-            <Route path="/fulfillment/dispatch" element={<Dispatch />} />
-            <Route path="/fulfillment/execution" element={<Execution />} />
+            <Route path="/fulfillment/dispatch" element={<ProductDispatch />} />
+            <Route path="/fulfillment/customs" element={<CustomsOperations />} />
+            <Route path="/fulfillment/documents" element={<DocumentOperations />} />
+            <Route path="/fulfillment/finance" element={<FinancialOperations />} />
+            <Route path="/fulfillment/exceptions" element={<ExceptionHandling />} />
             
-            {/* 价格中心 */}
-            <Route path="/pricing/management" element={<PriceManagement />} />
-            <Route path="/pricing/quotes" element={<QuoteManagement />} />
+            {/* 支持中心 */}
+            <Route path="/support/finance" element={<SupportFinance />} />
+            <Route path="/support/audit" element={<SupportAudit />} />
             
-            {/* 库存中心 */}
-            <Route path="/inventory/forecast" element={<Forecast />} />
-            <Route path="/inventory/planning" element={<InventoryPlanning />} />
-            <Route path="/inventory/procurement" element={<Procurement />} />
-            
-            {/* 异常中心 */}
-            <Route path="/exceptions/monitor" element={<ExceptionMonitor />} />
-            <Route path="/exceptions/handling" element={<ExceptionHandling />} />
-            
-            {/* 报表中心 */}
-            <Route path="/reports/insights" element={<ReportInsights />} />
-            <Route path="/reports/list" element={<ReportList />} />
-            
-            {/* 系统设置 */}
-            <Route path="/settings" element={<SystemSettings />} />
+            {/* 配置中心 */}
+            <Route path="/configuration/rules" element={<RuleConfiguration />} />
+            <Route path="/configuration/address" element={<AddressLibrary />} />
+            <Route path="/configuration/system" element={<SystemConfiguration />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

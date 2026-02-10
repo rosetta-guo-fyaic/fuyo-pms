@@ -9,7 +9,7 @@
 | 模块 | 功能 | 关键页面 |
 |------|------|----------|
 | **首页 (Dashboard)** | 经营驾驶舱，展示核心KPI、图表和异常预警 | Dashboard.tsx |
-| **产品枢纽** | 产品目录、白皮书、PoolKey、SOP管理 | Products, Whitepaper, PoolKeys, SOPManagement |
+| **产品中心** | 产品目录、白皮书、PoolKey、SOP管理 | Products, Whitepaper, PoolKeys, SOPManagement |
 | **履约中心** | 订单管理、调度台、SOP执行 | Orders, Dispatch, Execution |
 | **价格中心** | 四层洋葱定价模型、报价审批流程 | PriceManagement, QuoteManagement |
 | **库存中心** | 需求预测、库存三道防线、临采管理 | Forecast, InventoryPlanning, Procurement |
