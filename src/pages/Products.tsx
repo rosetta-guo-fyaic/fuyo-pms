@@ -37,8 +37,8 @@ import { useNavigate } from "react-router-dom";
 // Interface for Product List
 interface ProductListItem {
   id: string;
-  marketingName: string; // 产品的营销名
-  whitepaper: string;    // 产品的白皮书
+  marketingName: string; // 产品营销名
+  whitepaper: string;    // 产品白皮书
   productCode: string;   // 产品编码
   productType: "TRANSPORT" | "NODE" | "DOCUMENTATION"; // 产品类型
   status: "active" | "draft" | "deprecated";
@@ -335,9 +335,9 @@ export default function Products() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>产品的营销名</TableHead>
+                    <TableHead>产品营销名</TableHead>
                     <TableHead>产品类型</TableHead>
-                    <TableHead>产品的白皮书</TableHead>
+                    <TableHead>产品白皮书</TableHead>
                     <TableHead>产品编码</TableHead>
                     <TableHead className="text-right">操作</TableHead>
                   </TableRow>

@@ -53,14 +53,20 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { 
+  TRANSPORT_MODES, 
+  LOAD_TYPES, 
+  INCOTERMS, 
+  SERVICE_LEVELS, 
+  REGIONS 
+} from "@/lib/constants";
 
 interface ProductCode {
   id: string;
   systemCode: string;
   marketingName: string;
   whitepaperRef: string;
-  transportMode: "Sea" | "Air" | "Rail" | "Truck";
+  transportMode: "SEA" | "AIR" | "RAIL" | "TRUCK";
   incoterms: string;
   loadForm: string;
   status: "active" | "draft" | "deprecated";
@@ -76,7 +82,7 @@ const productCodes: ProductCode[] = [
     systemCode: "TR-CN-DE-LCL-SEA-DDP-STD",
     marketingName: "德国海派标准 · 双清包税",
     whitepaperRef: "WP-EU-SEA-LCL-DDP",
-    transportMode: "Sea",
+    transportMode: "SEA",
     incoterms: "DDP",
     loadForm: "LCL",
     status: "active",
@@ -90,7 +96,7 @@ const productCodes: ProductCode[] = [
     systemCode: "TR-CN-US-FCL-SEA-DDU-STD",
     marketingName: "美国海运整柜 · DDU到港",
     whitepaperRef: "WP-NA-SEA-FCL-DDU",
-    transportMode: "Sea",
+    transportMode: "SEA",
     incoterms: "DDU",
     loadForm: "FCL",
     status: "active",
@@ -118,7 +124,7 @@ const productCodes: ProductCode[] = [
     systemCode: "TR-CN-EU-FCL-RAIL-DDP-ECO",
     marketingName: "中欧班列整柜 · 经济型",
     whitepaperRef: "WP-EU-RAIL-FCL-DDP",
-    transportMode: "Rail",
+    transportMode: "RAIL",
     incoterms: "DDP",
     loadForm: "FCL",
     status: "draft",
@@ -132,7 +138,7 @@ const productCodes: ProductCode[] = [
     systemCode: "TR-CN-UK-PKG-AIR-DDP-EXP",
     marketingName: "英国空运小包 · 特快",
     whitepaperRef: "WP-EU-AIR-STD",
-    transportMode: "Air",
+    transportMode: "AIR",
     incoterms: "DDP",
     loadForm: "PKG",
     status: "deprecated",
@@ -150,10 +156,10 @@ const statusConfig = {
 };
 
 const transportIcons = {
-  Sea: Ship,
-  Air: Plane,
-  Rail: Train,
-  Truck: Truck,
+  SEA: Ship,
+  AIR: Plane,
+  RAIL: Train,
+  TRUCK: Truck,
 };
 
 export default function ProductCodes() {
@@ -395,6 +401,7 @@ export default function ProductCodes() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="CN">CN (中国)</SelectItem>
+                    {/* 可以根据需要扩展更多起运地 */}
                   </SelectContent>
                 </Select>
               </div>
@@ -405,6 +412,7 @@ export default function ProductCodes() {
                     <SelectValue placeholder="选择" />
                   </SelectTrigger>
                   <SelectContent>
+                    {/* 这里暂时保留一些常用国家代码，实际项目中可能需要国家列表常量 */}
                     <SelectItem value="DE">DE (德国)</SelectItem>
                     <SelectItem value="FR">FR (法国)</SelectItem>
                     <SelectItem value="UK">UK (英国)</SelectItem>
@@ -420,10 +428,11 @@ export default function ProductCodes() {
                     <SelectValue placeholder="选择" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="SEA">SEA (海运)</SelectItem>
-                    <SelectItem value="AIR">AIR (空运)</SelectItem>
-                    <SelectItem value="RAIL">RAIL (铁路)</SelectItem>
-                    <SelectItem value="TRUCK">TRUCK (陆运)</SelectItem>
+                    {TRANSPORT_MODES.map((mode) => (
+                      <SelectItem key={mode.code} value={mode.code}>
+                        {mode.code} ({mode.name})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -434,9 +443,11 @@ export default function ProductCodes() {
                     <SelectValue placeholder="选择" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="LCL">LCL (拼箱)</SelectItem>
-                    <SelectItem value="FCL">FCL (整柜)</SelectItem>
-                    <SelectItem value="PKG">PKG (小包)</SelectItem>
+                    {LOAD_TYPES.map((type) => (
+                      <SelectItem key={type.code} value={type.code}>
+                        {type.code} ({type.name})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -447,10 +458,11 @@ export default function ProductCodes() {
                     <SelectValue placeholder="选择" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="DDP">DDP (双清包税)</SelectItem>
-                    <SelectItem value="DDU">DDU (未完税)</SelectItem>
-                    <SelectItem value="FOB">FOB (离岸价)</SelectItem>
-                    <SelectItem value="CIF">CIF (到岸价)</SelectItem>
+                    {INCOTERMS.map((term) => (
+                      <SelectItem key={term.code} value={term.code}>
+                        {term.code} ({term.name})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -461,10 +473,11 @@ export default function ProductCodes() {
                     <SelectValue placeholder="选择" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="STD">STD (标准)</SelectItem>
-                    <SelectItem value="EXP">EXP (快速)</SelectItem>
-                    <SelectItem value="ECO">ECO (经济)</SelectItem>
-                    <SelectItem value="VIP">VIP (优先)</SelectItem>
+                    {SERVICE_LEVELS.map((level) => (
+                      <SelectItem key={level.code} value={level.code}>
+                        {level.code} ({level.name})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

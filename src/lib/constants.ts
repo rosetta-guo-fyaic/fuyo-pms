@@ -90,3 +90,51 @@ export const PRODUCT_TYPES: ProductType[] = [
     description: "单证，信息，资质的处理，不碰货物",
   },
 ];
+
+// 区域定义
+export const REGIONS: DictionaryItem[] = [
+  { name: "中国", code: "CN" },
+  { name: "欧洲", code: "EU" },
+  { name: "北美", code: "NA" },
+  { name: "亚太", code: "APAC" },
+  { name: "拉美", code: "LATAM" },
+];
+
+// 贸易条款
+export const INCOTERMS: DictionaryItem[] = [
+  { name: "双清包税", code: "DDP", description: "Delivered Duty Paid" },
+  { name: "未完税交货", code: "DDU", description: "Delivered Duty Unpaid" }, // Note: DDU is deprecated in Incoterms 2020, replaced by DAP, but keeping for legacy compatibility if needed.
+  { name: "离岸价", code: "FOB", description: "Free on Board" },
+  { name: "到岸价", code: "CIF", description: "Cost, Insurance and Freight" },
+  { name: "工厂交货", code: "EXW", description: "Ex Works" },
+  { name: "目的地交货", code: "DAP", description: "Delivered at Place" },
+];
+
+// 服务等级
+export const SERVICE_LEVELS: DictionaryItem[] = [
+  { name: "标准", code: "STD", description: "Standard" },
+  { name: "快速", code: "EXP", description: "Express" },
+  { name: "经济", code: "ECO", description: "Economy" },
+  { name: "优先", code: "VIP", description: "Priority" },
+];
+
+// 货物类型/危险品等级
+export const HAZ_TYPES: DictionaryItem[] = [
+  { name: "普货", code: "GEN", description: "General Cargo" },
+  { name: "电池", code: "BAT", description: "Batteries" },
+  { name: "敏感品", code: "SEN", description: "Sensitive Goods" },
+  { name: "危险品", code: "HAZ", description: "Hazardous Materials" },
+];
+
+// 交付节点类型 (用于PoolKey)
+export const DELIVERY_NODES: DictionaryItem[] = [
+  { name: "港口", code: "PORT" },
+  { name: "仓库", code: "WH" }, // Often maps to CFS
+  { name: "门点", code: "DOOR" },
+];
+
+// PoolKey类型
+export const POOL_KEY_TYPES: DictionaryItem[] = [
+  { name: "LCL动态池", code: "LCL_POOL" },
+  { name: "FCL固定批次", code: "FCL_BATCH" },
+];

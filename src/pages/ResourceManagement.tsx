@@ -12,6 +12,24 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Search, Plus, Ship, Plane, Train, Warehouse, Bell, Rss, Star, MapPin } from "lucide-react";
 
 // Mock Data for Suppliers
@@ -135,9 +153,9 @@ export default function ResourceManagement() {
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input placeholder="搜索供应商..." className="pl-8" />
             </div>
-            <Button>
+            {/* <Button>
               <Plus className="mr-2 h-4 w-4" /> 新增供应商
-            </Button>
+            </Button> */}
           </div>
           <Card>
             <CardContent className="p-0">
@@ -187,9 +205,71 @@ export default function ResourceManagement() {
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium">基础运力与仓库资产</h3>
             <div className="flex gap-2">
-              <Button variant="outline">
-                <Warehouse className="mr-2 h-4 w-4" /> 仓库数字化注册
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline">
+                    <Warehouse className="mr-2 h-4 w-4" /> 仓库数字化注册
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[600px]">
+                  <DialogHeader>
+                    <DialogTitle>仓库数字化资产注册</DialogTitle>
+                    <DialogDescription>
+                      针对自营或无国际编码的私有仓库，手动创建数字化资产副本。
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="wh-name">仓库名称</Label>
+                        <Input id="wh-name" placeholder="例如：洛杉矶自营一号仓" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="wh-code">内部编码 (自动生成)</Label>
+                        <Input id="wh-code" value="WH-INT-20240215-01" disabled className="bg-muted" />
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="wh-type">仓库类型</Label>
+                       <Select defaultValue="self">
+                        <SelectTrigger>
+                          <SelectValue placeholder="选择类型" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="self">自营海外仓 (Self-Owned)</SelectItem>
+                          <SelectItem value="rent">租赁仓 (Leased)</SelectItem>
+                          <SelectItem value="virtual">虚拟中转仓 (Virtual Hub)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="wh-address">详细地址</Label>
+                      <Input id="wh-address" placeholder="街道地址, 城市, 州/省, 国家" />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="wh-cap">设计容量 (托盘/CBM)</Label>
+                        <Input id="wh-cap" placeholder="5000" type="number" />
+                      </div>
+                       <div className="space-y-2">
+                        <Label htmlFor="wh-contact">负责人联系方式</Label>
+                        <Input id="wh-contact" placeholder="+1 (555) 000-0000" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="wh-desc">备注说明</Label>
+                      <Textarea id="wh-desc" placeholder="关于该仓库的运营限制、作业时间等补充说明..." />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit">创建资产副本</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
               <Button>
                 <Plus className="mr-2 h-4 w-4" /> 录入船期/航班
               </Button>

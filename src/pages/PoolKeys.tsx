@@ -27,6 +27,11 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PoolKeyDialog } from "@/components/poolkeys/PoolKeyDialog";
 
+import { 
+  HAZ_TYPES, 
+  POOL_KEY_TYPES 
+} from "@/lib/constants";
+
 interface PoolKey {
   id: string;
   poolKey: string;
@@ -115,11 +120,6 @@ const poolKeys: PoolKey[] = [
   },
 ];
 
-const typeLabels = {
-  LCL_POOL: "动态池",
-  FCL_BATCH: "固定批次",
-};
-
 const typeColors = {
   LCL_POOL: "bg-accent/10 text-accent border-accent/20",
   FCL_BATCH: "bg-chart-4/10 text-chart-4 border-chart-4/20",
@@ -134,12 +134,6 @@ const statusConfig = {
     label: "停用",
     className: "bg-muted text-muted-foreground border-border",
   },
-};
-
-const hazTypeLabels: Record<string, string> = {
-  GEN: "普货",
-  BAT: "电池",
-  SEN: "敏感品",
 };
 
 export default function PoolKeys() {
@@ -248,8 +242,11 @@ export default function PoolKeys() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">全部类型</SelectItem>
-                  <SelectItem value="LCL_POOL">LCL动态池</SelectItem>
-                  <SelectItem value="FCL_BATCH">FCL批次</SelectItem>
+                  {POOL_KEY_TYPES.map((type) => (
+                    <SelectItem key={type.code} value={type.code}>
+                      {type.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -284,7 +281,7 @@ export default function PoolKeys() {
                       variant="outline"
                       className={typeColors[pk.poolKeyType]}
                     >
-                      {typeLabels[pk.poolKeyType]}
+                      {POOL_KEY_TYPES.find(t => t.code === pk.poolKeyType)?.name || pk.poolKeyType}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -292,7 +289,7 @@ export default function PoolKeys() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline">
-                      {hazTypeLabels[pk.hazType]}
+                      {HAZ_TYPES.find(h => h.code === pk.hazType)?.name || pk.hazType}
                     </Badge>
                   </TableCell>
                   <TableCell>{pk.supplier}</TableCell>

@@ -45,6 +45,14 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  REGIONS,
+  TRANSPORT_MODES,
+  LOAD_TYPES,
+  DELIVERY_NODES,
+  HAZ_TYPES,
+  POOL_KEY_TYPES,
+} from "@/lib/constants";
 
 export interface VendorAllocation {
   vendorId: string;
@@ -244,10 +252,11 @@ export function PoolKeyDialog({ open, onOpenChange, mode, poolKey, onSave }: Poo
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="EU">欧洲 (EU)</SelectItem>
-                      <SelectItem value="NA">北美 (NA)</SelectItem>
-                      <SelectItem value="APAC">亚太 (APAC)</SelectItem>
-                      <SelectItem value="LATAM">拉美 (LATAM)</SelectItem>
+                      {REGIONS.map((region) => (
+                        <SelectItem key={region.code} value={region.code}>
+                          {region.name} ({region.code})
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -262,10 +271,11 @@ export function PoolKeyDialog({ open, onOpenChange, mode, poolKey, onSave }: Poo
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="SEA">海运</SelectItem>
-                      <SelectItem value="AIR">空运</SelectItem>
-                      <SelectItem value="RAIL">铁路</SelectItem>
-                      <SelectItem value="TRUCK">陆运</SelectItem>
+                      {TRANSPORT_MODES.map((mode) => (
+                        <SelectItem key={mode.code} value={mode.code}>
+                          {mode.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -280,10 +290,11 @@ export function PoolKeyDialog({ open, onOpenChange, mode, poolKey, onSave }: Poo
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="LCL">拼箱 (LCL)</SelectItem>
-                      <SelectItem value="FCL">整柜 (FCL)</SelectItem>
-                      <SelectItem value="LTL">零担 (LTL)</SelectItem>
-                      <SelectItem value="FTL">整车 (FTL)</SelectItem>
+                      {LOAD_TYPES.map((type) => (
+                        <SelectItem key={type.code} value={type.code}>
+                          {type.name} ({type.code})
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -298,9 +309,11 @@ export function PoolKeyDialog({ open, onOpenChange, mode, poolKey, onSave }: Poo
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="PORT">港到港</SelectItem>
-                      <SelectItem value="WH">仓到仓</SelectItem>
-                      <SelectItem value="DOOR">门到门</SelectItem>
+                      {DELIVERY_NODES.map((node) => (
+                        <SelectItem key={node.code} value={node.code}>
+                          {node.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -315,9 +328,11 @@ export function PoolKeyDialog({ open, onOpenChange, mode, poolKey, onSave }: Poo
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="GEN">普货 (GEN)</SelectItem>
-                      <SelectItem value="BAT">电池 (BAT)</SelectItem>
-                      <SelectItem value="SEN">敏感品 (SEN)</SelectItem>
+                      {HAZ_TYPES.map((haz) => (
+                        <SelectItem key={haz.code} value={haz.code}>
+                          {haz.name} ({haz.code})
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

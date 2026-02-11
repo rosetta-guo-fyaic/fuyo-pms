@@ -12,323 +12,528 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Plus, FileEdit, Archive, CheckCircle2, AlertCircle, Coins, Scale } from "lucide-react";
+import { Search, Plus, FileEdit, Archive, Factory, Hammer, PackageCheck, Download } from "lucide-react";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
-// Mock Data for Standard Prices
-const standardPrices = [
+// --- Types based on "Three-Line Pricing System" ---
+
+// Base fields shared across all workshops
+interface BasePricingFields {
+  id: string;
+  // 承运区间
+  originCountry: string;
+  originPort: string;
+  destCountry: string;
+  destPort: string;
+  // 承运人信息
+  alliance: string;
+  carrier: string;
+  routeCode: string;
+  vesselVoyage: string;
+  // 价格信息 (Base)
+  price20GP: number;
+  price40GP: number;
+  price40HQ: number;
+  priceOther: string; // 其他
+  localCharge: number;
+  priceRemark: string; // 备注
+  // 库存状态
+  inventory: number; // 库存
+  recommendIndex: number; // 推荐指数
+  inventoryRemark: string; // 备注
+  // 限制条件
+  acceptancePreference: string; // 接货偏好
+  titleRestriction: string; // 抬头限制
+  issueRestriction: string; // 出单限制
+  acceptanceRestriction: string; // 接货限制
+  restrictionRemark: string; // 备注
+  // 时效性
+  timelinessStatus: string; // 时效状态
+  validity: string; // 有效期
+  // 产品归属
+  opsOwner: string; // 运营Owner
+  productOwner: string; // 产品Owner
+  updateTime: string; // 更新时间
+}
+
+// 1. Finished Goods (Standard Price)
+interface FinishedGoodsItem extends BasePricingFields {}
+
+// 2. Processing Workshop (Draft Box)
+interface ProcessingItem extends BasePricingFields {
+  // Price Adjustments (Adjustment columns for each price field)
+  adj20GP: number;
+  adj40GP: number;
+  adj40HQ: number;
+  adjPriceOther: string;
+  adjLocalCharge: number;
+  
+  // 首选供应链
+  pkCode: string;
+  supplierCode: string; // Shared with Raw Material but distinct usage
+  supplierAbbr: string;
+  supplierLevel: string;
+  supplyChainRemark: string;
+
+  // 发布状态
+  status: "draft" | "internal_published" | "external_published";
+  internalPublishTime?: string; // 对内发布时间
+  externalPublishTime?: string; // 对外发布时间
+}
+
+// 3. Raw Materials Workshop (Actual Status)
+interface RawMaterialItem extends BasePricingFields {
+  // 价钱来源
+  sourceSupplierCode: string;
+  sourceSupplierAbbr: string;
+  sourceSupplierLevel: string;
+  sourceRemark: string;
+}
+
+// --- Mock Data ---
+
+const finishedGoodsData: FinishedGoodsItem[] = [
   {
-    id: "SP-001",
-    productCode: "TR-SHA-LAX-FCL-SEA-CIF-S",
-    currency: "USD",
-    unit: "CBM",
-    publicRate: 150.00,
-    floorPrice: 135.00,
-    status: "active",
-    validFrom: "2024-01-01",
-    validTo: "2024-03-31",
+    id: "FG-001",
+    originCountry: "CN", originPort: "SHA", destCountry: "US", destPort: "LAX",
+    alliance: "OA", carrier: "COSCO", routeCode: "AAC2", vesselVoyage: "V.001W",
+    price20GP: 1500, price40GP: 2200, price40HQ: 2250, priceOther: "-", localCharge: 150, priceRemark: "含LSS",
+    inventory: 50, recommendIndex: 5, inventoryRemark: "舱位充足",
+    acceptancePreference: "普货优先", titleRestriction: "无", issueRestriction: "无", acceptanceRestriction: "限重20T", restrictionRemark: "",
+    timelinessStatus: "正常", validity: "2024-03-31",
+    opsOwner: "张三", productOwner: "李四", updateTime: "2024-02-10 10:00",
   },
   {
-    id: "SP-002",
-    productCode: "TR-NGB-HKG-LCL-SEA-FOB-A",
-    currency: "CNY",
-    unit: "KGS",
-    publicRate: 12.50,
-    floorPrice: 10.00,
-    status: "active",
-    validFrom: "2024-01-01",
-    validTo: "2024-06-30",
-  },
+    id: "FG-002",
+    originCountry: "CN", originPort: "NGB", destCountry: "DE", destPort: "HAM",
+    alliance: "THE", carrier: "Hapag", routeCode: "FE2", vesselVoyage: "V.003E",
+    price20GP: 1200, price40GP: 1800, price40HQ: 1850, priceOther: "-", localCharge: 120, priceRemark: "特价",
+    inventory: 10, recommendIndex: 3, inventoryRemark: "爆舱",
+    acceptancePreference: "拒接危险品", titleRestriction: "需提供保函", issueRestriction: "SWB", acceptanceRestriction: "无", restrictionRemark: "需提前订舱",
+    timelinessStatus: "延误", validity: "2024-03-15",
+    opsOwner: "王五", productOwner: "赵六", updateTime: "2024-02-09 15:30",
+  }
 ];
 
-const draftPrices = [
+const processingData: ProcessingItem[] = [
   {
-    id: "DP-001",
-    productCode: "TR-SZX-SIN-AIR-EXP-DDU-S",
-    currency: "USD",
-    unit: "KG",
-    publicRate: 4.50,
-    floorPrice: 4.00,
+    id: "PR-001",
+    originCountry: "CN", originPort: "SZX", destCountry: "US", destPort: "LGB",
+    alliance: "2M", carrier: "MSC", routeCode: "Lion", vesselVoyage: "V.005W",
+    price20GP: 1400, price40GP: 2100, price40HQ: 2150, priceOther: "-", localCharge: 150, priceRemark: "",
+    inventory: 30, recommendIndex: 4, inventoryRemark: "",
+    acceptancePreference: "一般", titleRestriction: "无", issueRestriction: "无", acceptanceRestriction: "无", restrictionRemark: "",
+    timelinessStatus: "正常", validity: "2024-04-15",
+    opsOwner: "张三", productOwner: "李四", updateTime: "2024-02-10 11:00",
+    // Adjustments
+    adj20GP: 50, adj40GP: 100, adj40HQ: 100, adjPriceOther: "", adjLocalCharge: 0,
+    // Supply Chain
+    pkCode: "PK-001", supplierCode: "SUP-001", supplierAbbr: "MSC-SZX", supplierLevel: "A", supplyChainRemark: "核心代理",
+    // Status
     status: "draft",
-    type: "New Release", // 新发布
-    updatedAt: "2024-02-10",
-  },
-  {
-    id: "DP-002",
-    productCode: "TR-SHA-LAX-FCL-SEA-CIF-S",
-    currency: "USD",
-    unit: "CBM",
-    publicRate: 155.00,
-    floorPrice: 140.00,
-    status: "pending_approval",
-    type: "Adjustment", // 调价
-    updatedAt: "2024-02-09",
-  },
+  }
 ];
 
-// Mock Data for Cost Prices
-const costPrices = [
+const rawMaterialData: RawMaterialItem[] = [
   {
-    id: "CP-001",
-    productCode: "TR-SHA-LAX-FCL-SEA-CIF-S",
-    source: "External Carrier (COSCO)",
-    type: "Contract Rate",
-    price: 100.00,
-    currency: "USD",
-    unit: "CBM",
-    validPeriod: "2024 Q1",
-  },
-  {
-    id: "CP-002",
-    productCode: "TR-NGB-HKG-LCL-SEA-FOB-A",
-    source: "Internal (East China Logistics)",
-    type: "Transfer Price",
-    price: 8.00,
-    currency: "CNY",
-    unit: "KGS",
-    validPeriod: "2024 H1",
-  },
-];
-
-// Mock Data for Surcharges
-const surcharges = [
-  {
-    id: "SC-001",
-    name: "Fuel Surcharge (BAF)",
-    code: "BAF",
-    amount: 15.00,
-    unit: "CBM",
-    currency: "USD",
-    mode: "Plus", // 额外加收
-    status: "active",
-  },
-  {
-    id: "SC-002",
-    name: "Peak Season Surcharge (PSS)",
-    code: "PSS",
-    amount: 50.00,
-    unit: "TEU",
-    currency: "USD",
-    mode: "All-in", // 包含在运费中
-    status: "active",
-  },
+    id: "RM-001",
+    originCountry: "CN", originPort: "SHA", destCountry: "US", destPort: "LAX",
+    alliance: "OA", carrier: "COSCO", routeCode: "AAC2", vesselVoyage: "V.001W",
+    price20GP: 1400, price40GP: 2000, price40HQ: 2050, priceOther: "-", localCharge: 150, priceRemark: "原始报价",
+    inventory: 100, recommendIndex: 0, inventoryRemark: "",
+    acceptancePreference: "无", titleRestriction: "无", issueRestriction: "无", acceptanceRestriction: "无", restrictionRemark: "",
+    timelinessStatus: "正常", validity: "2024-03-31",
+    opsOwner: "-", productOwner: "-", updateTime: "2024-02-08 09:00",
+    // Source
+    sourceSupplierCode: "SUP-COSCO", sourceSupplierAbbr: "COSCO", sourceSupplierLevel: "Strategic", sourceRemark: "API直连",
+  }
 ];
 
 export default function ProductPricing() {
-  const [activeTab, setActiveTab] = useState("standard");
-  const [standardSubTab, setStandardSubTab] = useState("active");
+  const [activeTab, setActiveTab] = useState("finished-goods");
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col gap-2">
+    <div className="space-y-6 animate-fade-in h-[calc(100vh-8rem)] flex flex-col">
+      <div className="flex flex-col gap-2 flex-shrink-0">
         <h1 className="text-3xl font-bold tracking-tight">产品定价</h1>
         <p className="text-muted-foreground">
-          PM 价格工作台：管理标准价、成本价及附加费策略
+          三线价格体系：原材料车间（查看来源） → 加工车间（编辑调整） → 成品车间（最终发布）
         </p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 max-w-[600px]">
-          <TabsTrigger value="standard">标准价管理</TabsTrigger>
-          <TabsTrigger value="cost">成本价管理</TabsTrigger>
-          <TabsTrigger value="surcharges">附加费管理</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col overflow-hidden">
+        <TabsList className="grid w-full grid-cols-3 max-w-[800px] flex-shrink-0">
+          <TabsTrigger value="raw-materials" className="flex items-center gap-2">
+            <Factory className="h-4 w-4" />
+            原材料车间
+          </TabsTrigger>
+          <TabsTrigger value="processing" className="flex items-center gap-2">
+            <Hammer className="h-4 w-4" />
+            加工车间
+          </TabsTrigger>
+          <TabsTrigger value="finished-goods" className="flex items-center gap-2">
+            <PackageCheck className="h-4 w-4" />
+            成品车间
+          </TabsTrigger>
         </TabsList>
 
-        {/* Standard Price Tab */}
-        <TabsContent value="standard" className="space-y-4 mt-6">
-          <div className="flex items-center justify-between">
+        {/* --- Raw Materials Workshop --- */}
+        <TabsContent value="raw-materials" className="space-y-4 mt-6 flex-1 flex flex-col overflow-hidden data-[state=inactive]:hidden">
+          <div className="flex items-center justify-between flex-shrink-0">
             <div className="flex items-center gap-4">
-               <div className="flex bg-muted rounded-lg p-1">
-                <Button 
-                  variant={standardSubTab === "active" ? "secondary" : "ghost"} 
-                  size="sm" 
-                  onClick={() => setStandardSubTab("active")}
-                >
-                  生效价格
-                </Button>
-                <Button 
-                  variant={standardSubTab === "draft" ? "secondary" : "ghost"} 
-                  size="sm" 
-                  onClick={() => setStandardSubTab("draft")}
-                >
-                  运价草稿箱
-                  <Badge variant="secondary" className="ml-2 h-5 px-1.5 text-[10px]">2</Badge>
-                </Button>
-              </div>
               <div className="relative w-64">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="搜索产品编码..." className="pl-8" />
+                <Input placeholder="搜索供应商或航线..." className="pl-8" />
               </div>
             </div>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> 发布新价格
+            <Button variant="outline">
+              <Plus className="mr-2 h-4 w-4" /> 导入原始报价
             </Button>
           </div>
-
-          <Card>
-            <CardContent className="p-0">
-              {standardSubTab === "active" ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>产品编码</TableHead>
-                      <TableHead>币种</TableHead>
-                      <TableHead>单位</TableHead>
-                      <TableHead>刊例价 (Public Rate)</TableHead>
-                      <TableHead>底价 (Floor Price)</TableHead>
-                      <TableHead>有效期</TableHead>
-                      <TableHead>状态</TableHead>
-                      <TableHead className="text-right">操作</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {standardPrices.map((price) => (
-                      <TableRow key={price.id}>
-                        <TableCell className="font-medium">{price.productCode}</TableCell>
-                        <TableCell>{price.currency}</TableCell>
-                        <TableCell>{price.unit}</TableCell>
-                        <TableCell className="font-bold text-lg">{price.publicRate.toFixed(2)}</TableCell>
-                        <TableCell className="text-muted-foreground">{price.floorPrice.toFixed(2)}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{price.validFrom} ~ {price.validTo}</TableCell>
-                        <TableCell>
-                          <Badge variant="default" className="bg-success/10 text-success hover:bg-success/20">
-                            生效中
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm">调整</Button>
-                        </TableCell>
+          <Card className="flex-1 overflow-hidden flex flex-col">
+            <CardHeader className="flex-shrink-0">
+              <CardTitle>原材料车间</CardTitle>
+              <CardDescription>查看原始价格数据来源（供应商维度），用于追溯和核对。</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0 flex-1 overflow-hidden">
+              <ScrollArea className="h-full w-full">
+                <div className="min-w-[2000px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/50">
+                        <TableHead className="w-[50px] fixed-left sticky left-0 z-10 bg-muted/50">操作</TableHead>
+                        {/* 价格来源 */}
+                        <TableHead className="border-r border-border">供应商代码</TableHead>
+                        <TableHead className="border-r border-border">供应商简称</TableHead>
+                        <TableHead className="border-r border-border">供应商级别</TableHead>
+                        <TableHead className="border-r border-border">来源备注</TableHead>
+                        {/* 承运区间 */}
+                        <TableHead>起运国</TableHead>
+                        <TableHead>起运港</TableHead>
+                        <TableHead>目的国</TableHead>
+                        <TableHead className="border-r border-border">目的港</TableHead>
+                        {/* 承运人信息 */}
+                        <TableHead>联盟</TableHead>
+                        <TableHead>船公司</TableHead>
+                        <TableHead>航线代码</TableHead>
+                        <TableHead className="border-r border-border">船名航次</TableHead>
+                        {/* 价格信息 */}
+                        <TableHead>20'GP</TableHead>
+                        <TableHead>40'GP</TableHead>
+                        <TableHead>40'HQ</TableHead>
+                        <TableHead>其他</TableHead>
+                        <TableHead>本地费用</TableHead>
+                        <TableHead className="border-r border-border">价格备注</TableHead>
+                        {/* 库存状态 */}
+                        <TableHead>库存</TableHead>
+                        <TableHead>推荐指数</TableHead>
+                        <TableHead className="border-r border-border">库存备注</TableHead>
+                        {/* 限制条件 */}
+                        <TableHead>接货偏好</TableHead>
+                        <TableHead>抬头限制</TableHead>
+                        <TableHead>出单限制</TableHead>
+                        <TableHead>接货限制</TableHead>
+                        <TableHead className="border-r border-border">限制备注</TableHead>
+                        {/* 时效性 */}
+                        <TableHead>时效状态</TableHead>
+                        <TableHead>有效期</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>产品编码</TableHead>
-                      <TableHead>类型</TableHead>
-                      <TableHead>拟定刊例价</TableHead>
-                      <TableHead>拟定底价</TableHead>
-                      <TableHead>更新时间</TableHead>
-                      <TableHead>状态</TableHead>
-                      <TableHead className="text-right">操作</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {draftPrices.map((draft) => (
-                      <TableRow key={draft.id}>
-                        <TableCell className="font-medium">{draft.productCode}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{draft.type}</Badge>
-                        </TableCell>
-                        <TableCell>{draft.currency} {draft.publicRate.toFixed(2)} / {draft.unit}</TableCell>
-                        <TableCell className="text-muted-foreground">{draft.floorPrice.toFixed(2)}</TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{draft.updatedAt}</TableCell>
-                        <TableCell>
-                          {draft.status === "draft" ? (
-                             <Badge variant="secondary" className="bg-slate-100 text-slate-600"><FileEdit className="w-3 h-3 mr-1"/> 草稿</Badge>
-                          ) : (
-                             <Badge variant="secondary" className="bg-orange-100 text-orange-600"><Archive className="w-3 h-3 mr-1"/> 待审批</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm">编辑</Button>
-                          <Button variant="ghost" size="sm" className="text-destructive">删除</Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
+                    </TableHeader>
+                    <TableBody>
+                      {rawMaterialData.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell className="sticky left-0 z-10 bg-background border-r">
+                            <Button size="sm" variant="secondary" className="h-7 text-xs">选用</Button>
+                          </TableCell>
+                          {/* 价格来源 */}
+                          <TableCell>{item.sourceSupplierCode}</TableCell>
+                          <TableCell>{item.sourceSupplierAbbr}</TableCell>
+                          <TableCell>{item.sourceSupplierLevel}</TableCell>
+                          <TableCell className="border-r">{item.sourceRemark}</TableCell>
+                          {/* 承运区间 */}
+                          <TableCell>{item.originCountry}</TableCell>
+                          <TableCell>{item.originPort}</TableCell>
+                          <TableCell>{item.destCountry}</TableCell>
+                          <TableCell className="border-r">{item.destPort}</TableCell>
+                          {/* 承运人 */}
+                          <TableCell>{item.alliance}</TableCell>
+                          <TableCell>{item.carrier}</TableCell>
+                          <TableCell>{item.routeCode}</TableCell>
+                          <TableCell className="border-r">{item.vesselVoyage}</TableCell>
+                          {/* 价格 */}
+                          <TableCell className="font-mono">{item.price20GP}</TableCell>
+                          <TableCell className="font-mono">{item.price40GP}</TableCell>
+                          <TableCell className="font-mono">{item.price40HQ}</TableCell>
+                          <TableCell>{item.priceOther}</TableCell>
+                          <TableCell className="font-mono">{item.localCharge}</TableCell>
+                          <TableCell className="border-r">{item.priceRemark}</TableCell>
+                          {/* 库存 */}
+                          <TableCell>{item.inventory}</TableCell>
+                          <TableCell>{item.recommendIndex}</TableCell>
+                          <TableCell className="border-r">{item.inventoryRemark}</TableCell>
+                          {/* 限制 */}
+                          <TableCell>{item.acceptancePreference}</TableCell>
+                          <TableCell>{item.titleRestriction}</TableCell>
+                          <TableCell>{item.issueRestriction}</TableCell>
+                          <TableCell>{item.acceptanceRestriction}</TableCell>
+                          <TableCell className="border-r">{item.restrictionRemark}</TableCell>
+                          {/* 时效 */}
+                          <TableCell>{item.timelinessStatus}</TableCell>
+                          <TableCell>{item.validity}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* Cost Price Tab */}
-        <TabsContent value="cost" className="space-y-4 mt-6">
-          <div className="flex items-center justify-between">
+        {/* --- Processing Workshop --- */}
+        <TabsContent value="processing" className="space-y-4 mt-6 flex-1 data-[state=active]:flex flex-col overflow-hidden hidden">
+          <div className="flex items-center justify-between flex-shrink-0">
+            <div className="flex items-center gap-4">
+              <div className="relative w-64">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="搜索草稿..." className="pl-8" />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline">对内发布</Button>
+              <Button>对外发布</Button>
+            </div>
+          </div>
+          <Card className="flex-1 overflow-hidden flex flex-col">
+            <CardHeader className="flex-shrink-0">
+              <CardTitle>加工车间</CardTitle>
+              <CardDescription>产品经理编辑工作区，支持价格调整（基础价+调整值）和供应链管理。</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0 flex-1 overflow-hidden">
+              <ScrollArea className="h-full w-full">
+                <div className="min-w-[2800px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/50">
+                         <TableHead className="w-[80px] fixed-left sticky left-0 z-10 bg-muted/50 border-r border-border">操作</TableHead>
+                        {/* 发布状态 */}
+                        <TableHead>状态</TableHead>
+                        <TableHead>对内发布</TableHead>
+                        <TableHead>对外发布</TableHead>
+                        <TableHead className="border-r border-border">发布时间</TableHead>
+                        {/* 首选供应链 */}
+                        <TableHead>PK-Code</TableHead>
+                        <TableHead>供应商代码</TableHead>
+                        <TableHead>供应商简称</TableHead>
+                        <TableHead>供应商级别</TableHead>
+                        <TableHead className="border-r border-border">供应链备注</TableHead>
+                        {/* 承运区间 */}
+                        <TableHead>起运国</TableHead>
+                        <TableHead>起运港</TableHead>
+                        <TableHead>目的国</TableHead>
+                        <TableHead className="border-r border-border">目的港</TableHead>
+                        {/* 承运人信息 */}
+                        <TableHead>联盟</TableHead>
+                        <TableHead>船公司</TableHead>
+                        <TableHead>航线代码</TableHead>
+                        <TableHead className="border-r border-border">船名航次</TableHead>
+                        {/* 价格信息 (With Adjustments) */}
+                        <TableHead className="min-w-[120px]">20'GP (基+调)</TableHead>
+                        <TableHead className="min-w-[120px]">40'GP (基+调)</TableHead>
+                        <TableHead className="min-w-[120px]">40'HQ (基+调)</TableHead>
+                        <TableHead>其他 (基+调)</TableHead>
+                        <TableHead>本地费用 (基+调)</TableHead>
+                        <TableHead className="border-r border-border">价格备注</TableHead>
+                        {/* 库存状态 */}
+                        <TableHead>库存</TableHead>
+                        <TableHead>推荐指数</TableHead>
+                        <TableHead className="border-r border-border">库存备注</TableHead>
+                        {/* 限制条件 */}
+                        <TableHead>接货偏好</TableHead>
+                        <TableHead>抬头限制</TableHead>
+                        <TableHead>出单限制</TableHead>
+                        <TableHead>接货限制</TableHead>
+                        <TableHead className="border-r border-border">限制备注</TableHead>
+                        {/* 时效性 */}
+                        <TableHead>时效状态</TableHead>
+                        <TableHead>有效期</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {processingData.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell className="sticky left-0 z-10 bg-background border-r">
+                            <div className="flex gap-1">
+                              <Button size="icon" variant="ghost" className="h-6 w-6"><FileEdit className="h-3 w-3" /></Button>
+                            </div>
+                          </TableCell>
+                          {/* 状态 */}
+                          <TableCell><Badge variant="secondary">{item.status}</Badge></TableCell>
+                          <TableCell>{item.internalPublishTime || "-"}</TableCell>
+                          <TableCell>{item.externalPublishTime || "-"}</TableCell>
+                          <TableCell className="border-r">-</TableCell>
+                          {/* 供应链 */}
+                          <TableCell>{item.pkCode}</TableCell>
+                          <TableCell>{item.supplierCode}</TableCell>
+                          <TableCell>{item.supplierAbbr}</TableCell>
+                          <TableCell>{item.supplierLevel}</TableCell>
+                          <TableCell className="border-r">{item.supplyChainRemark}</TableCell>
+                          {/* 承运区间 */}
+                          <TableCell>{item.originCountry}</TableCell>
+                          <TableCell>{item.originPort}</TableCell>
+                          <TableCell>{item.destCountry}</TableCell>
+                          <TableCell className="border-r">{item.destPort}</TableCell>
+                          {/* 承运人 */}
+                          <TableCell>{item.alliance}</TableCell>
+                          <TableCell>{item.carrier}</TableCell>
+                          <TableCell>{item.routeCode}</TableCell>
+                          <TableCell className="border-r">{item.vesselVoyage}</TableCell>
+                          {/* 价格调整 */}
+                          <TableCell className="font-mono bg-muted/20">
+                            {item.price20GP} <span className="text-orange-600">({item.adj20GP > 0 ? "+" : ""}{item.adj20GP})</span>
+                          </TableCell>
+                          <TableCell className="font-mono bg-muted/20">
+                            {item.price40GP} <span className="text-orange-600">({item.adj40GP > 0 ? "+" : ""}{item.adj40GP})</span>
+                          </TableCell>
+                          <TableCell className="font-mono bg-muted/20">
+                            {item.price40HQ} <span className="text-orange-600">({item.adj40HQ > 0 ? "+" : ""}{item.adj40HQ})</span>
+                          </TableCell>
+                          <TableCell>{item.priceOther}</TableCell>
+                          <TableCell className="font-mono">{item.localCharge}</TableCell>
+                          <TableCell className="border-r">{item.priceRemark}</TableCell>
+                          {/* 库存 */}
+                          <TableCell>{item.inventory}</TableCell>
+                          <TableCell>{item.recommendIndex}</TableCell>
+                          <TableCell className="border-r">{item.inventoryRemark}</TableCell>
+                          {/* 限制 */}
+                          <TableCell>{item.acceptancePreference}</TableCell>
+                          <TableCell>{item.titleRestriction}</TableCell>
+                          <TableCell>{item.issueRestriction}</TableCell>
+                          <TableCell>{item.acceptanceRestriction}</TableCell>
+                          <TableCell className="border-r">{item.restrictionRemark}</TableCell>
+                          {/* 时效 */}
+                          <TableCell>{item.timelinessStatus}</TableCell>
+                          <TableCell>{item.validity}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* --- Finished Goods Workshop --- */}
+        <TabsContent value="finished-goods" className="space-y-4 mt-6 flex-1 data-[state=active]:flex flex-col overflow-hidden hidden">
+          <div className="flex items-center justify-between flex-shrink-0">
             <div className="relative w-64">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="搜索供应商或产品..." className="pl-8" />
+              <Input placeholder="搜索生效价格..." className="pl-8" />
             </div>
             <Button variant="outline">
-              <Coins className="mr-2 h-4 w-4" /> 导入成本表
+              <Download className="mr-2 h-4 w-4" /> 导出价目表
             </Button>
           </div>
-          <Card>
-            <CardHeader>
-              <CardTitle>成本价维护</CardTitle>
-              <CardDescription>维护外部船司合约价及内部兄弟公司转移价，作为计算毛利的基础。</CardDescription>
+          <Card className="flex-1 overflow-hidden flex flex-col">
+            <CardHeader className="flex-shrink-0">
+              <CardTitle>成品车间</CardTitle>
+              <CardDescription>面向业务人员的只读展示界面，呈现最终生效的价格产品。</CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>产品编码</TableHead>
-                    <TableHead>来源 (供应商/内部)</TableHead>
-                    <TableHead>成本类型</TableHead>
-                    <TableHead>成本价格</TableHead>
-                    <TableHead>有效期</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {costPrices.map((cost) => (
-                    <TableRow key={cost.id}>
-                      <TableCell className="font-medium">{cost.productCode}</TableCell>
-                      <TableCell>{cost.source}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{cost.type}</Badge>
-                      </TableCell>
-                      <TableCell className="font-mono">{cost.currency} {cost.price.toFixed(2)} / {cost.unit}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{cost.validPeriod}</TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">更新</Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            <CardContent className="p-0 flex-1 overflow-hidden">
+              <ScrollArea className="h-full w-full">
+                <div className="min-w-[2400px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/50">
+                        {/* 承运区间 */}
+                        <TableHead className="w-[80px]">起运国</TableHead>
+                        <TableHead className="w-[80px]">起运港</TableHead>
+                        <TableHead className="w-[80px]">目的国</TableHead>
+                        <TableHead className="w-[80px] border-r border-border">目的港</TableHead>
+                        {/* 承运人信息 */}
+                        <TableHead>联盟</TableHead>
+                        <TableHead>船公司</TableHead>
+                        <TableHead>航线代码</TableHead>
+                        <TableHead className="border-r border-border">船名航次</TableHead>
+                        {/* 价格信息 */}
+                        <TableHead>20'GP</TableHead>
+                        <TableHead>40'GP</TableHead>
+                        <TableHead>40'HQ</TableHead>
+                        <TableHead>其他</TableHead>
+                        <TableHead>本地费用</TableHead>
+                        <TableHead className="border-r border-border">价格备注</TableHead>
+                        {/* 库存状态 */}
+                        <TableHead>库存</TableHead>
+                        <TableHead>推荐指数</TableHead>
+                        <TableHead className="border-r border-border">库存备注</TableHead>
+                        {/* 限制条件 */}
+                        <TableHead>接货偏好</TableHead>
+                        <TableHead>抬头限制</TableHead>
+                        <TableHead>出单限制</TableHead>
+                        <TableHead>接货限制</TableHead>
+                        <TableHead className="border-r border-border">限制备注</TableHead>
+                        {/* 时效性 */}
+                        <TableHead>时效状态</TableHead>
+                        <TableHead className="border-r border-border">有效期</TableHead>
+                        {/* 产品归属 */}
+                        <TableHead>运营Owner</TableHead>
+                        <TableHead>产品Owner</TableHead>
+                        <TableHead>更新时间</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {finishedGoodsData.map((item) => (
+                        <TableRow key={item.id}>
+                          {/* 承运区间 */}
+                          <TableCell>{item.originCountry}</TableCell>
+                          <TableCell>{item.originPort}</TableCell>
+                          <TableCell>{item.destCountry}</TableCell>
+                          <TableCell className="border-r">{item.destPort}</TableCell>
+                          {/* 承运人 */}
+                          <TableCell>{item.alliance}</TableCell>
+                          <TableCell>{item.carrier}</TableCell>
+                          <TableCell>{item.routeCode}</TableCell>
+                          <TableCell className="border-r">{item.vesselVoyage}</TableCell>
+                          {/* 价格 */}
+                          <TableCell className="font-mono font-bold">{item.price20GP}</TableCell>
+                          <TableCell className="font-mono font-bold">{item.price40GP}</TableCell>
+                          <TableCell className="font-mono font-bold">{item.price40HQ}</TableCell>
+                          <TableCell>{item.priceOther}</TableCell>
+                          <TableCell className="font-mono">{item.localCharge}</TableCell>
+                          <TableCell className="border-r max-w-[150px] truncate" title={item.priceRemark}>{item.priceRemark}</TableCell>
+                          {/* 库存 */}
+                          <TableCell>
+                            <Badge variant={item.inventory > 20 ? "secondary" : "destructive"}>{item.inventory}</Badge>
+                          </TableCell>
+                          <TableCell>{item.recommendIndex}</TableCell>
+                          <TableCell className="border-r">{item.inventoryRemark}</TableCell>
+                          {/* 限制 */}
+                          <TableCell>{item.acceptancePreference}</TableCell>
+                          <TableCell>{item.titleRestriction}</TableCell>
+                          <TableCell>{item.issueRestriction}</TableCell>
+                          <TableCell>{item.acceptanceRestriction}</TableCell>
+                          <TableCell className="border-r max-w-[150px] truncate" title={item.restrictionRemark}>{item.restrictionRemark}</TableCell>
+                          {/* 时效 */}
+                          <TableCell>
+                             <Badge variant="outline">{item.timelinessStatus}</Badge>
+                          </TableCell>
+                          <TableCell className="border-r">{item.validity}</TableCell>
+                          {/* 归属 */}
+                          <TableCell>{item.opsOwner}</TableCell>
+                          <TableCell>{item.productOwner}</TableCell>
+                          <TableCell className="text-muted-foreground text-xs">{item.updateTime}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+                <ScrollBar orientation="horizontal" />
+              </ScrollArea>
             </CardContent>
           </Card>
-        </TabsContent>
-
-        {/* Surcharges Tab */}
-        <TabsContent value="surcharges" className="space-y-4 mt-6">
-          <div className="flex items-center justify-between">
-             <h3 className="text-lg font-medium">附加费规则库</h3>
-             <Button>
-              <Plus className="mr-2 h-4 w-4" /> 新增附加费
-            </Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {surcharges.map((surcharge) => (
-              <Card key={surcharge.id}>
-                <CardHeader className="pb-2">
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="text-base font-semibold">{surcharge.name}</CardTitle>
-                    <Badge variant={surcharge.mode === "All-in" ? "secondary" : "default"}>
-                      {surcharge.mode}
-                    </Badge>
-                  </div>
-                  <CardDescription>Code: {surcharge.code}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex justify-between items-end">
-                    <div>
-                      <div className="text-2xl font-bold">
-                        {surcharge.currency} {surcharge.amount.toFixed(2)}
-                      </div>
-                      <div className="text-xs text-muted-foreground">Per {surcharge.unit}</div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm">编辑</Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </TabsContent>
       </Tabs>
     </div>
