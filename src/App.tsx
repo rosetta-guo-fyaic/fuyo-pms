@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
-import ProductCreate from "./pages/ProductCreate";
 import ProductSpecs from "./pages/ProductSpecs";
 import ProductPricing from "./pages/ProductPricing";
 import ProductInventory from "./pages/ProductInventory";
@@ -45,7 +44,6 @@ const App = () => (
             
             {/* 产品枢纽 */}
             <Route path="/products" element={<Products />} />
-            <Route path="/products/create" element={<ProductCreate />} />
             <Route path="/products/specs" element={<ProductSpecs />} />
             <Route path="/products/pricing" element={<ProductPricing />} />
             <Route path="/products/inventory" element={<ProductInventory />} />

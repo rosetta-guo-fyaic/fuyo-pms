@@ -1,8 +1,10 @@
-import { useState } from "react";
-import { Search, Filter, Plus, MoreHorizontal, Eye, Edit, Trash2, FileText, Box } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, Filter, Plus, MoreHorizontal, Eye, Edit, Trash2, FileText, Box, Settings, Sliders, Truck, Package, Clock, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -26,293 +28,252 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import { ProductDialog, ProductData } from "@/components/products/ProductDialog";
 import { ScenarioSelectorDialog, ScenarioData } from "@/components/products/ScenarioSelectorDialog";
-import { TRANSPORT_MODES, LOAD_TYPES, SERVICE_SCOPES } from "@/lib/constants";
+import { ProductDetailViewDialog } from "@/components/products/ProductDetailViewDialog";
+import { TRANSPORT_MODES, LOAD_TYPES, SERVICE_SCOPES, DELIVERY_MODES } from "@/lib/constants";
+import { catalogData, ProductCatalogItem } from "@/lib/catalogData";
 import { useNavigate } from "react-router-dom";
 
-// Interface for Product List
-interface ProductListItem {
-  id: string;
-  marketingName: string; // 产品营销名
-  whitepaper: string;    // 产品白皮书
-  productCode: string;   // 产品编码
-  productType: "TRANSPORT" | "NODE" | "DOCUMENTATION"; // 产品类型
-  status: "active" | "draft" | "deprecated";
-  
-  // Transport Segment
-  originCountry: string;
-  originPort: string;
-  destCountry: string;
-  destPort: string;
+// Use the exact interface from catalogData as the source of truth
+type ProductListItem = ProductCatalogItem & {
+  // Derived fields for UI logic
+  transportMode: string;
+  loadType: string;
+  serviceScope: string;
+  statusTag: "active" | "draft" | "deprecated";
+  marketingName: string; // Add marketing name to the type
+};
 
-  // Carrier Info
-  carrier: string;
-  alliance: string;
-  serviceLoop: string;
-  
-  // Price Info (Reference)
-  price20GP?: number;
-  price40GP?: number;
-  price40HQ?: number;
-  localCharge: string;
-  
-  // Inventory & Ops
-  inventoryStatus: "ample" | "tight" | "shortage";
-  restrictions: string;
-  
-  // Timeliness
-  transitTime: string;
-  validity: string;
-  
-  // Owner
-  owner: string;
-  updateTime: string;
+
+// 运营限制定义 (Operational Constraints)
+interface OperationalConstraint {
+  id: string;
+  name: string;
+  type: "time" | "location" | "cargo" | "packaging";
+  description: string;
+  defaultValue: boolean;
+  impactDescription: string;
 }
 
-// Interface for SKU List
-interface SkuListItem {
+// 可售库存单元 (Sellable SKU)
+interface OperationalSKU {
   id: string;
-  productName: string;
-  specification: string; // 规格 (3D elements: e.g. 20GP, 40HQ, LCL-CBM)
-  price: number;         // 价钱
-  inventoryStatus: "in_stock" | "low_stock" | "out_of_stock"; // 库存状态
-  unit: string;
+  skuCode: string;
+  baseProduct: string;
+  constraintsApplied: string[]; // List of constraint names
+  specification: string;
+  inventory: number;
+  status: "available" | "restricted";
 }
 
-const productList: ProductListItem[] = [
-  {
-    id: "1",
-    marketingName: "中德海运拼箱门到门标准",
-    whitepaper: "WP-CN-DE-SEA-LCL-V2.0",
-    productCode: "PC-CN-DE-SEA-LCL-DOOR-B2B-STD",
-    productType: "TRANSPORT",
-    status: "active",
-  },
-  {
-    id: "2",
-    marketingName: "中美海运整柜港到港标准",
-    whitepaper: "WP-CN-US-SEA-FCL-V1.5",
-    productCode: "PC-CN-US-SEA-FCL-PORT-B2B-STD",
-    productType: "TRANSPORT",
-    status: "active",
-  },
-  {
-    id: "3",
-    marketingName: "中英海运拼箱仓到仓快速",
-    whitepaper: "WP-CN-UK-SEA-LCL-V1.0",
-    productCode: "PC-CN-UK-SEA-LCL-WH-B2B-EXP",
-    productType: "TRANSPORT",
-    status: "draft",
-  },
-  {
-    id: "4",
-    marketingName: "中法海运拼箱门到门B2C",
-    whitepaper: "WP-CN-FR-SEA-LCL-V1.2",
-    productCode: "PC-CN-FR-SEA-LCL-DOOR-B2C-STD",
-    productType: "TRANSPORT",
-    status: "active",
-  },
-];
 
-const skuList: SkuListItem[] = [
-  {
-    id: "SKU-001",
-    productName: "中德海运拼箱门到门标准",
-    specification: "标准箱 (CBM)",
-    price: 850,
-    unit: "USD",
-    inventoryStatus: "in_stock",
-  },
-  {
-    id: "SKU-002",
-    productName: "中美海运整柜港到港标准",
-    specification: "20GP",
-    price: 3200,
-    unit: "USD",
-    inventoryStatus: "low_stock",
-  },
-  {
-    id: "SKU-003",
-    productName: "中美海运整柜港到港标准",
-    specification: "40HQ",
-    price: 4500,
-    unit: "USD",
-    inventoryStatus: "in_stock",
-  },
-  {
-    id: "SKU-004",
-    productName: "中英海运拼箱仓到仓快速",
-    specification: "托盘 (Pallet)",
-    price: 1200,
-    unit: "USD",
-    inventoryStatus: "out_of_stock",
-  },
-  {
-    id: "SKU-005",
-    productName: "中法海运拼箱门到门B2C",
-    specification: "小包 (Kg)",
-    price: 12.5,
-    unit: "USD",
-    inventoryStatus: "in_stock",
-  },
+
+const INITIAL_CONSTRAINTS: OperationalConstraint[] = [
+  { id: "c1", name: "带电货物限制", type: "cargo", description: "仅接受内置锂电池，不接受纯电池", defaultValue: true, impactDescription: "需加收特殊处理费" },
+  { id: "c2", name: "偏远地区派送", type: "location", description: "目的地属于偏远地区列表", defaultValue: false, impactDescription: "时效增加3-5天，加收偏远附加费" },
+  { id: "c3", name: "超长超重件", type: "packaging", description: "单件长度>120cm或重量>30kg", defaultValue: false, impactDescription: "需确认叉车服务" },
+  { id: "c4", name: "周末收货", type: "time", description: "需要在周末或节假日进行收货操作", defaultValue: false, impactDescription: "需预约加班服务" },
 ];
 
 export default function Products() {
-  const [activeTab, setActiveTab] = useState("product-list");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [productTypeFilter, setProductTypeFilter] = useState<string>("all");
-  const [transportModeFilter, setTransportModeFilter] = useState<string>("all");
-  const [loadTypeFilter, setLoadTypeFilter] = useState<string>("all");
-  const [serviceScopeFilter, setServiceScopeFilter] = useState<string>("all");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [scenarioSelectorOpen, setScenarioSelectorOpen] = useState(false);
-  const [dialogMode, setDialogMode] = useState<"create" | "view" | "edit">("create");
-  const [selectedProduct, setSelectedProduct] = useState<ProductData | undefined>(undefined);
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("product-list");
+  const [products, setProducts] = useState<ProductListItem[]>(() => 
+    catalogData.map((item, index) => {
+      const isUS = item.dest_country === "USA";
+      // Infer attributes based on data characteristics
+      // Priority: use item.transport_mode if available
+      const transportMode = item.transport_mode || (isUS ? "SEA" : "TRUCK");
+      const loadType = transportMode === "SEA" ? "LCL" : "LTL";
+      const serviceScope = "DOOR-DOOR"; // Simplified for demo as per user request
+      
+      return {
+        id: `catalog-${index}`, // Ensure ID is consistent
+        marketingName: transportMode === "SEA"
+          ? `${item.origin_country}-${item.dest_country} 海运拼箱`
+          : `${item.origin_country}-${item.dest_country} 卡航快运`,
+        productCode: item.product_code || `PC-${item.origin_country}-${item.dest_country}-${transportMode}`,
+        productType: "TRANSPORT" as const,
+        statusTag: (item.status === "生效中" || item.status === "有效") ? "active" : "draft" as "active" | "draft",
+        transportMode,
+        loadType,
+        serviceScope,
+        ...item, // Spread original catalog item
+        // Override whitepaper if null/empty in item
+        whitepaper: item.whitepaper || (transportMode === "SEA" ? "WP-CN-US-SEA-LCL-V1.0" : "SPS-TRUCK-LTL-RUS"),
+      };
+    })
+  );
+  const [activeConstraints, setActiveConstraints] = useState<Set<string>>(new Set(["c1"]));
+  const [selectedProduct, setSelectedProduct] = useState<ProductListItem | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  const filteredProducts = productList.filter((product) => {
-    const matchesSearch = 
-      product.marketingName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.productCode.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesType = productTypeFilter === "all" || product.productType === productTypeFilter;
-    const matchesTransportMode = transportModeFilter === "all" || 
-      product.productCode.includes(transportModeFilter);
-    const matchesLoadType = loadTypeFilter === "all" || 
-      product.productCode.includes(loadTypeFilter);
-    const matchesServiceScope = serviceScopeFilter === "all" || 
-      product.productCode.includes(serviceScopeFilter);
-    return matchesSearch && matchesType && matchesTransportMode && matchesLoadType && matchesServiceScope;
-  });
+  // Filter States
+  const [transportMode, setTransportMode] = useState("all");
+  const [loadType, setLoadType] = useState("all");
+  const [serviceScope, setServiceScope] = useState("all");
+  const [deliveryMode, setDeliveryMode] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const handleCreate = () => {
-    setScenarioSelectorOpen(true);
+  const toggleConstraint = (id: string) => {
+    const newConstraints = new Set(activeConstraints);
+    if (newConstraints.has(id)) {
+      newConstraints.delete(id);
+    } else {
+      newConstraints.add(id);
+    }
+    setActiveConstraints(newConstraints);
   };
 
-  const handleScenarioConfirm = (data: ScenarioData) => {
-    setScenarioSelectorOpen(false);
-    
-    // Construct query parameters
-    const params = new URLSearchParams();
-    params.append("category", data.category);
-    
-    if (data.subScenario) {
-      params.append("orgType", data.subScenario.orgType);
-      params.append("mode", data.subScenario.transportMode);
-      params.append("crossBorder", data.subScenario.crossBorder);
-    }
-    
-    navigate(`/products/create?${params.toString()}`);
+  const filteredProducts = useMemo(() => {
+    return products.filter(product => {
+      // 1. Filter by Transport Mode
+      if (transportMode !== "all" && product.transportMode !== transportMode) return false;
+      
+      // 2. Filter by Load Type
+      if (loadType !== "all" && product.loadType !== loadType) return false;
+
+      // 3. Filter by Service Scope
+      if (serviceScope !== "all" && product.serviceScope !== serviceScope) return false;
+
+      // 4. Search Query (Name or Code)
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        return (
+          product.marketingName.toLowerCase().includes(query) ||
+          product.productCode.toLowerCase().includes(query) ||
+          product.origin_country.toLowerCase().includes(query) ||
+          product.dest_country.toLowerCase().includes(query)
+        );
+      }
+
+      return true;
+    });
+  }, [transportMode, loadType, serviceScope, searchQuery, products]);
+
+  // Handle row click
+  const handleRowClick = (product: ProductListItem) => {
+    setSelectedProduct(product);
+    setIsDetailOpen(true);
   };
 
-  const getInventoryStatusBadge = (status: string) => {
-    switch (status) {
-      case "in_stock":
-        return <Badge className="bg-success/10 text-success border-success/20">充足</Badge>;
-      case "low_stock":
-        return <Badge className="bg-warning/10 text-warning border-warning/20">紧张</Badge>;
-      case "out_of_stock":
-        return <Badge variant="destructive" className="bg-destructive/10 text-destructive border-destructive/20">缺货</Badge>;
-      default:
-        return <Badge variant="outline">未知</Badge>;
-    }
+  const handleCreateClick = () => {
+    const newProduct: ProductListItem = {
+      id: "new_product",
+      marketingName: "新建产品",
+      productCode: "",
+      productType: "TRANSPORT",
+      statusTag: "draft",
+      transportMode: "SEA",
+      loadType: "LCL",
+      serviceScope: "DOOR-DOOR",
+      status: "草稿",
+      origin_country: "",
+      origin_port: "",
+      dest_country: "",
+      dest_region: "",
+      dest_port: "",
+      whitepaper: "",
+    };
+    setSelectedProduct(newProduct);
+    setIsDetailOpen(true);
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Page Header */}
-      <div className="page-header">
+    <div className="space-y-6 animate-fade-in pb-10">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="page-title">产品目录</h1>
-          <p className="page-description">
-            管理产品清单及SKU定义
+          <h2 className="text-3xl font-bold tracking-tight">产品中心</h2>
+          <p className="text-muted-foreground mt-2">
+            管理所有核心物流产品及其SKU衍生策略
           </p>
         </div>
-        <Button className="gap-2" onClick={handleCreate}>
-          <Plus className="h-4 w-4" />
-          新建产品
-        </Button>
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={() => navigate("/products/specs")}>
+            <Settings className="mr-2 h-4 w-4" />
+            规格模板
+          </Button>
+          <Button onClick={handleCreateClick}>
+            <Plus className="mr-2 h-4 w-4" />
+            新建产品
+          </Button>
+        </div>
       </div>
 
-      <ProductDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        mode={dialogMode}
-        product={selectedProduct}
-      />
-
-      <ScenarioSelectorDialog
-        open={scenarioSelectorOpen}
-        onOpenChange={setScenarioSelectorOpen}
-        onConfirm={handleScenarioConfirm}
-      />
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:w-[400px]">
-          <TabsTrigger value="product-list">产品清单</TabsTrigger>
-          <TabsTrigger value="sku-list">SKU清单</TabsTrigger>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="product-list" className="gap-2">
+            <Box className="h-4 w-4" />
+            产品清单
+          </TabsTrigger>
+          <TabsTrigger value="sku-list" className="gap-2">
+            <Package className="h-4 w-4" />
+            SKU 视图
+          </TabsTrigger>
         </TabsList>
 
-        {/* Product List Tab */}
-        <TabsContent value="product-list" className="mt-4">
+        <TabsContent value="product-list" className="space-y-4">
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-medium">产品列表</CardTitle>
+                <CardTitle>产品目录 ({filteredProducts.length})</CardTitle>
                 <div className="flex items-center gap-2">
-                  <Select value={productTypeFilter} onValueChange={setProductTypeFilter}>
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="选择产品类型" />
+                  {/* Transport Mode Filter */}
+                  <Select value={transportMode} onValueChange={setTransportMode}>
+                    <SelectTrigger className="w-[140px]">
+                      <SelectValue placeholder="干线运输方式" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">全部类型</SelectItem>
-                      <SelectItem value="TRANSPORT">运输类产品</SelectItem>
-                      <SelectItem value="NODE">节点类产品</SelectItem>
-                      <SelectItem value="DOCUMENTATION">文件类产品</SelectItem>
+                      <SelectItem value="all">全部运输方式</SelectItem>
+                      {TRANSPORT_MODES.map(mode => (
+                        <SelectItem key={mode.value} value={mode.value}>{mode.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
 
-                  {productTypeFilter === "TRANSPORT" && (
+                  {/* Load Type Filter - Only show if Transport Mode is selected or relevant */}
+                  <Select value={loadType} onValueChange={setLoadType}>
+                    <SelectTrigger className="w-[120px]">
+                      <SelectValue placeholder="拼装类型" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">全部类型</SelectItem>
+                      {LOAD_TYPES.map(type => (
+                        <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  {/* Service Scope Filter */}
+                  <Select value={serviceScope} onValueChange={setServiceScope}>
+                    <SelectTrigger className="w-[120px]">
+                      <SelectValue placeholder="服务区间" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">全部区间</SelectItem>
+                      {SERVICE_SCOPES.map(scope => (
+                        <SelectItem key={scope.value} value={scope.value}>{scope.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  {/* Delivery Mode Filter (Optional - Hidden if space needed) */}
+                  {false && (
                     <>
-                      <Select value={transportModeFilter} onValueChange={setTransportModeFilter}>
-                        <SelectTrigger className="w-[130px]">
-                          <SelectValue placeholder="运输方式" />
+                      <div className="h-4 w-[1px] bg-border mx-1" />
+                      <Select value={deliveryMode} onValueChange={setDeliveryMode}>
+                        <SelectTrigger className="w-[120px]">
+                          <SelectValue placeholder="派送方式" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">全部方式</SelectItem>
-                          {TRANSPORT_MODES.map((mode) => (
-                            <SelectItem key={mode.code} value={mode.code}>
-                              {mode.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Select value={loadTypeFilter} onValueChange={setLoadTypeFilter}>
-                        <SelectTrigger className="w-[130px]">
-                          <SelectValue placeholder="拼装类型" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">全部类型</SelectItem>
-                          {LOAD_TYPES.map((type) => (
-                            <SelectItem key={type.code} value={type.code}>
-                              {type.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Select value={serviceScopeFilter} onValueChange={setServiceScopeFilter}>
-                        <SelectTrigger className="w-[130px]">
-                          <SelectValue placeholder="服务区间" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">全部区间</SelectItem>
-                          {SERVICE_SCOPES.map((scope) => (
-                            <SelectItem key={scope.code} value={scope.code}>
-                              {scope.name}
-                            </SelectItem>
+                          <SelectItem value="all">全部派送</SelectItem>
+                          {DELIVERY_MODES.map(mode => (
+                            <SelectItem key={mode.value} value={mode.value}>{mode.label}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -331,57 +292,55 @@ export default function Products() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>产品营销名</TableHead>
-                    <TableHead>产品类型</TableHead>
-                    <TableHead>产品白皮书</TableHead>
+                    <TableHead className="w-[300px]">产品名称</TableHead>
                     <TableHead>产品编码</TableHead>
+                    <TableHead>运输方式</TableHead>
+                    <TableHead>起运地</TableHead>
+                    <TableHead>目的地</TableHead>
+                    <TableHead>参考时效</TableHead>
+                    <TableHead>状态</TableHead>
                     <TableHead className="text-right">操作</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredProducts.map((product) => (
-                    <TableRow key={product.id}>
+                    <TableRow 
+                      key={product.id} 
+                      className="hover:bg-muted/50 cursor-pointer"
+                      onClick={() => handleRowClick(product)}
+                    >
                       <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                          <Box className="h-4 w-4 text-accent" />
-                          {product.marketingName}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{
-                          product.productType === "TRANSPORT" ? "运输类" :
-                          product.productType === "NODE" ? "节点类" : "文件类"
-                        }</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <FileText className="h-4 w-4" />
-                          {product.whitepaper}
+                        <div className="flex flex-col">
+                          <span>{product.marketingName}</span>
+                          <span className="text-xs text-muted-foreground">{product.whitepaper}</span>
                         </div>
                       </TableCell>
                       <TableCell className="font-mono text-xs">{product.productCode}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline">{product.transportMode}</Badge>
+                          <Badge variant="secondary" className="text-xs">{product.loadType}</Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell>{product.origin_country} ({product.origin_port})</TableCell>
+                      <TableCell>{product.dest_country} ({product.dest_region})</TableCell>
+                      <TableCell>{product.transit_time}</TableCell>
+                      <TableCell>
+                        <Badge variant={product.statusTag === "active" ? "default" : "secondary"}>
+                          {product.status}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem className="gap-2">
-                              <Eye className="h-4 w-4" />
-                              查看详情
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="gap-2">
-                              <Edit className="h-4 w-4" />
-                              编辑产品
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <Button variant="ghost" size="icon" onClick={(e) => {
+                          e.stopPropagation();
+                          handleRowClick(product);
+                        }}>
+                          <Eye className="h-4 w-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -393,58 +352,147 @@ export default function Products() {
 
         {/* SKU List Tab */}
         <TabsContent value="sku-list" className="mt-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-medium">SKU 列表</CardTitle>
-                <div className="flex items-center gap-2">
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="搜索SKU..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-9 w-[300px]"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>所属产品</TableHead>
-                    <TableHead>规格</TableHead>
-                    <TableHead>价钱</TableHead>
-                    <TableHead>库存状态</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {skuList.map((sku) => (
-                    <TableRow key={sku.id}>
-                      <TableCell className="font-medium">{sku.productName}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{sku.specification}</Badge>
-                      </TableCell>
-                      <TableCell className="font-mono font-medium text-accent">
-                        {sku.price} {sku.unit}
-                      </TableCell>
-                      <TableCell>
-                        {getInventoryStatusBadge(sku.inventoryStatus)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">详情</Button>
-                      </TableCell>
-                    </TableRow>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            
+            {/* Left: Operational Constraints Selector */}
+            <div className="md:col-span-1 space-y-4">
+              <Card className="h-full border-l-4 border-l-accent">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Sliders className="h-4 w-4" />
+                    运营环境限制
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    定义物流履约过程中的实际操作限制，这些限制将动态生成SKU。
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {INITIAL_CONSTRAINTS.map((constraint) => (
+                    <div key={constraint.id} className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor={constraint.id} className="text-sm font-medium flex items-center gap-2">
+                          {constraint.type === "location" && <Truck className="h-3 w-3 text-blue-500" />}
+                          {constraint.type === "cargo" && <Package className="h-3 w-3 text-orange-500" />}
+                          {constraint.type === "packaging" && <Box className="h-3 w-3 text-purple-500" />}
+                          {constraint.type === "time" && <Clock className="h-3 w-3 text-red-500" />}
+                          {constraint.name}
+                        </Label>
+                        <Switch
+                          id={constraint.id}
+                          checked={activeConstraints.has(constraint.id)}
+                          onCheckedChange={() => toggleConstraint(constraint.id)}
+                        />
+                      </div>
+                      <p className="text-[10px] text-muted-foreground pl-5">
+                        {constraint.description}
+                      </p>
+                      {activeConstraints.has(constraint.id) && (
+                        <div className="ml-5 bg-accent/10 text-accent text-[10px] px-2 py-1 rounded border border-accent/20 flex items-start gap-1">
+                          <AlertCircle className="h-3 w-3 mt-0.5 shrink-0" />
+                          {constraint.impactDescription}
+                        </div>
+                      )}
+                      <Separator className="mt-2" />
+                    </div>
                   ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                  <Button variant="outline" className="w-full text-xs gap-1" size="sm">
+                    <Settings className="h-3 w-3" />
+                    配置更多限制条件
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right: Generated SKUs Table */}
+            <div className="md:col-span-3">
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>生成的 SKU 列表</CardTitle>
+                      <CardDescription className="mt-1">
+                        基于当前选择的 {activeConstraints.size} 个限制条件，系统生成了以下可售单元
+                      </CardDescription>
+                    </div>
+                    <Button variant="outline" size="sm">
+                      <FileText className="mr-2 h-4 w-4" />
+                      导出 SKU 清单
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>SKU 编码</TableHead>
+                        <TableHead>基础产品</TableHead>
+                        <TableHead>包含限制</TableHead>
+                        <TableHead>状态</TableHead>
+                        <TableHead className="text-right">库存</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredProducts.slice(0, 5).map((product, idx) => (
+                        <TableRow key={`sku-${idx}`}>
+                          <TableCell className="font-mono text-xs">
+                            {product.productCode}-S{idx+1}
+                          </TableCell>
+                          <TableCell className="font-medium text-sm">
+                            {product.marketingName}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-1 flex-wrap">
+                              {Array.from(activeConstraints).map(cid => {
+                                const c = INITIAL_CONSTRAINTS.find(ic => ic.id === cid);
+                                return c ? (
+                                  <Badge key={cid} variant="outline" className="text-[10px] px-1 py-0 h-5">
+                                    {c.name}
+                                  </Badge>
+                                ) : null;
+                              })}
+                              {activeConstraints.size === 0 && <span className="text-xs text-muted-foreground">标准服务</span>}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Available</Badge>
+                          </TableCell>
+                          <TableCell className="text-right text-sm">
+                            {product.inventory_kg || 1000} KG
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
+
+      {/* Product Detail View Dialog */}
+      <ProductDetailViewDialog 
+        open={isDetailOpen} 
+        onOpenChange={setIsDetailOpen} 
+        product={selectedProduct}
+        marketingName={selectedProduct?.marketingName}
+        initialEditing={selectedProduct?.id === "new_product"}
+        onSave={(updatedProduct) => {
+          if (selectedProduct?.id === "new_product") {
+            // Create new product
+            const newId = `catalog-${Date.now()}`;
+            const newProduct = { ...updatedProduct, id: newId } as ProductListItem;
+            setProducts(prev => [newProduct, ...prev]);
+            setIsDetailOpen(false);
+          } else {
+            // Update existing product
+            setProducts(prev => prev.map(p => 
+              p.id === selectedProduct?.id ? { ...p, ...updatedProduct } : p
+            ));
+            setSelectedProduct(prev => prev ? { ...prev, ...updatedProduct } : null);
+          }
+        }}
+      />
     </div>
   );
 }

@@ -1,8 +1,17 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -14,143 +23,44 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, Plus, FileEdit, Archive, Factory, Hammer, PackageCheck, Download } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { TRANSPORT_MODES, LOAD_TYPES, SERVICE_SCOPES } from "@/lib/constants";
+import { BasePricingFields, FinishedGoodsItem, ProcessingItem, RawMaterialItem } from "@/lib/pricingTypes";
+import { processingData, rawMaterialData, finishedGoodsData } from "@/lib/extractedData";
 
-// --- Types based on "Three-Line Pricing System" ---
-
-// Base fields shared across all workshops
-interface BasePricingFields {
-  id: string;
-  // 承运区间
-  originCountry: string;
-  originPort: string;
-  destCountry: string;
-  destPort: string;
-  // 承运人信息
-  alliance: string;
-  carrier: string;
-  routeCode: string;
-  vesselVoyage: string;
-  // 价格信息 (Base)
-  price20GP: number;
-  price40GP: number;
-  price40HQ: number;
-  priceOther: string; // 其他
-  localCharge: number;
-  priceRemark: string; // 备注
-  // 库存状态
-  inventory: number; // 库存
-  recommendIndex: number; // 推荐指数
-  inventoryRemark: string; // 备注
-  // 限制条件
-  acceptancePreference: string; // 接货偏好
-  titleRestriction: string; // 抬头限制
-  issueRestriction: string; // 出单限制
-  acceptanceRestriction: string; // 接货限制
-  restrictionRemark: string; // 备注
-  // 时效性
-  timelinessStatus: string; // 时效状态
-  validity: string; // 有效期
-  // 产品归属
-  opsOwner: string; // 运营Owner
-  productOwner: string; // 产品Owner
-  updateTime: string; // 更新时间
-}
-
-// 1. Finished Goods (Standard Price)
-interface FinishedGoodsItem extends BasePricingFields {}
-
-// 2. Processing Workshop (Draft Box)
-interface ProcessingItem extends BasePricingFields {
-  // Price Adjustments (Adjustment columns for each price field)
-  adj20GP: number;
-  adj40GP: number;
-  adj40HQ: number;
-  adjPriceOther: string;
-  adjLocalCharge: number;
-  
-  // 首选供应链
-  pkCode: string;
-  supplierCode: string; // Shared with Raw Material but distinct usage
-  supplierAbbr: string;
-  supplierLevel: string;
-  supplyChainRemark: string;
-
-  // 发布状态
-  status: "draft" | "internal_published" | "external_published";
-  internalPublishTime?: string; // 对内发布时间
-  externalPublishTime?: string; // 对外发布时间
-}
-
-// 3. Raw Materials Workshop (Actual Status)
-interface RawMaterialItem extends BasePricingFields {
-  // 价钱来源
-  sourceSupplierCode: string;
-  sourceSupplierAbbr: string;
-  sourceSupplierLevel: string;
-  sourceRemark: string;
-}
-
-// --- Mock Data ---
-
-const finishedGoodsData: FinishedGoodsItem[] = [
-  {
-    id: "FG-001",
-    originCountry: "CN", originPort: "SHA", destCountry: "US", destPort: "LAX",
-    alliance: "OA", carrier: "COSCO", routeCode: "AAC2", vesselVoyage: "V.001W",
-    price20GP: 1500, price40GP: 2200, price40HQ: 2250, priceOther: "-", localCharge: 150, priceRemark: "含LSS",
-    inventory: 50, recommendIndex: 5, inventoryRemark: "舱位充足",
-    acceptancePreference: "普货优先", titleRestriction: "无", issueRestriction: "无", acceptanceRestriction: "限重20T", restrictionRemark: "",
-    timelinessStatus: "正常", validity: "2024-03-31",
-    opsOwner: "张三", productOwner: "李四", updateTime: "2024-02-10 10:00",
-  },
-  {
-    id: "FG-002",
-    originCountry: "CN", originPort: "NGB", destCountry: "DE", destPort: "HAM",
-    alliance: "THE", carrier: "Hapag", routeCode: "FE2", vesselVoyage: "V.003E",
-    price20GP: 1200, price40GP: 1800, price40HQ: 1850, priceOther: "-", localCharge: 120, priceRemark: "特价",
-    inventory: 10, recommendIndex: 3, inventoryRemark: "爆舱",
-    acceptancePreference: "拒接危险品", titleRestriction: "需提供保函", issueRestriction: "SWB", acceptanceRestriction: "无", restrictionRemark: "需提前订舱",
-    timelinessStatus: "延误", validity: "2024-03-15",
-    opsOwner: "王五", productOwner: "赵六", updateTime: "2024-02-09 15:30",
-  }
-];
-
-const processingData: ProcessingItem[] = [
-  {
-    id: "PR-001",
-    originCountry: "CN", originPort: "SZX", destCountry: "US", destPort: "LGB",
-    alliance: "2M", carrier: "MSC", routeCode: "Lion", vesselVoyage: "V.005W",
-    price20GP: 1400, price40GP: 2100, price40HQ: 2150, priceOther: "-", localCharge: 150, priceRemark: "",
-    inventory: 30, recommendIndex: 4, inventoryRemark: "",
-    acceptancePreference: "一般", titleRestriction: "无", issueRestriction: "无", acceptanceRestriction: "无", restrictionRemark: "",
-    timelinessStatus: "正常", validity: "2024-04-15",
-    opsOwner: "张三", productOwner: "李四", updateTime: "2024-02-10 11:00",
-    // Adjustments
-    adj20GP: 50, adj40GP: 100, adj40HQ: 100, adjPriceOther: "", adjLocalCharge: 0,
-    // Supply Chain
-    pkCode: "PK-001", supplierCode: "SUP-001", supplierAbbr: "MSC-SZX", supplierLevel: "A", supplyChainRemark: "核心代理",
-    // Status
-    status: "draft",
-  }
-];
-
-const rawMaterialData: RawMaterialItem[] = [
-  {
-    id: "RM-001",
-    originCountry: "CN", originPort: "SHA", destCountry: "US", destPort: "LAX",
-    alliance: "OA", carrier: "COSCO", routeCode: "AAC2", vesselVoyage: "V.001W",
-    price20GP: 1400, price40GP: 2000, price40HQ: 2050, priceOther: "-", localCharge: 150, priceRemark: "原始报价",
-    inventory: 100, recommendIndex: 0, inventoryRemark: "",
-    acceptancePreference: "无", titleRestriction: "无", issueRestriction: "无", acceptanceRestriction: "无", restrictionRemark: "",
-    timelinessStatus: "正常", validity: "2024-03-31",
-    opsOwner: "-", productOwner: "-", updateTime: "2024-02-08 09:00",
-    // Source
-    sourceSupplierCode: "SUP-COSCO", sourceSupplierAbbr: "COSCO", sourceSupplierLevel: "Strategic", sourceRemark: "API直连",
-  }
-];
+// --- Mock Data Removed (Using imported data) ---
 
 export default function ProductPricing() {
   const [activeTab, setActiveTab] = useState("finished-goods");
+
+  // Filtering state (Default to TRUCK, LTL, DOOR-WAREHOUSE as requested)
+  const [transportMode, setTransportMode] = useState("TRUCK");
+  const [loadType, setLoadType] = useState("LTL");
+  const [serviceScope, setServiceScope] = useState("DOOR-CFS");
+
+  // Filter logic
+  const filteredFinishedGoodsData = useMemo(() => {
+    return finishedGoodsData.filter(item => 
+      (!transportMode || item.transportMode === transportMode) &&
+      (!loadType || item.loadType === loadType) &&
+      (!serviceScope || item.serviceScope === serviceScope)
+    );
+  }, [transportMode, loadType, serviceScope]);
+
+  const filteredProcessingData = useMemo(() => {
+    return processingData.filter(item => 
+      (!transportMode || item.transportMode === transportMode) &&
+      (!loadType || item.loadType === loadType) &&
+      (!serviceScope || item.serviceScope === serviceScope)
+    );
+  }, [transportMode, loadType, serviceScope]);
+
+  const filteredRawMaterialData = useMemo(() => {
+    return rawMaterialData.filter(item => 
+      (!transportMode || item.transportMode === transportMode) &&
+      (!loadType || item.loadType === loadType) &&
+      (!serviceScope || item.serviceScope === serviceScope)
+    );
+  }, [transportMode, loadType, serviceScope]);
 
   return (
     <div className="space-y-6 animate-fade-in h-[calc(100vh-8rem)] flex flex-col">
@@ -240,7 +150,7 @@ export default function ProductPricing() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {rawMaterialData.map((item) => (
+                      {filteredRawMaterialData.map((item) => (
                         <TableRow key={item.id}>
                           <TableCell className="sticky left-0 z-10 bg-background border-r">
                             <Button size="sm" variant="secondary" className="h-7 text-xs">选用</Button>
@@ -361,7 +271,7 @@ export default function ProductPricing() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {processingData.map((item) => (
+                      {filteredProcessingData.map((item) => (
                         <TableRow key={item.id}>
                           <TableCell className="sticky left-0 z-10 bg-background border-r">
                             <div className="flex gap-1">
@@ -428,14 +338,74 @@ export default function ProductPricing() {
 
         {/* --- Finished Goods Workshop --- */}
         <TabsContent value="finished-goods" className="space-y-4 mt-6 flex-1 data-[state=active]:flex flex-col overflow-hidden hidden">
-          <div className="flex items-center justify-between flex-shrink-0">
-            <div className="relative w-64">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="搜索生效价格..." className="pl-8" />
-            </div>
-            <Button variant="outline">
-              <Download className="mr-2 h-4 w-4" /> 导出价目表
-            </Button>
+          <div className="flex flex-col gap-4 flex-shrink-0">
+             {/* Filter Row */}
+             <div className="flex flex-wrap items-center gap-4 bg-muted/20 p-3 rounded-md border">
+                <div className="flex items-center gap-2">
+                   <span className="text-sm font-medium">干线运输:</span>
+                   <Select value={transportMode} onValueChange={setTransportMode}>
+                      <SelectTrigger className="w-[140px] bg-background">
+                        <SelectValue placeholder="选择方式" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TRANSPORT_MODES.map(mode => (
+                          <SelectItem key={mode.code} value={mode.code}>{mode.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                   </Select>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                   <span className="text-sm font-medium">拼装类型:</span>
+                   <Select value={loadType} onValueChange={setLoadType}>
+                      <SelectTrigger className="w-[140px] bg-background">
+                        <SelectValue placeholder="选择类型" />
+                      </SelectTrigger>
+                      <SelectContent>
+                         {LOAD_TYPES.map(type => (
+                           <SelectItem key={type.code} value={type.code}>{type.name}</SelectItem>
+                         ))}
+                      </SelectContent>
+                   </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                   <span className="text-sm font-medium">服务区间:</span>
+                   <Select value={serviceScope} onValueChange={setServiceScope}>
+                      <SelectTrigger className="w-[160px] bg-background">
+                        <SelectValue placeholder="选择区间" />
+                      </SelectTrigger>
+                      <SelectContent>
+                         {SERVICE_SCOPES.map(category => (
+                            <SelectGroup key={category.name}>
+                              <SelectLabel>{category.name}</SelectLabel>
+                              {category.items.map(item => (
+                                <SelectItem key={item.code} value={item.code}>{item.name}</SelectItem>
+                              ))}
+                            </SelectGroup>
+                         ))}
+                      </SelectContent>
+                   </Select>
+                </div>
+                
+                <Button variant="ghost" size="sm" onClick={() => {
+                  setTransportMode("TRUCK");
+                  setLoadType("LTL");
+                  setServiceScope("DOOR-WAREHOUSE");
+                }} className="ml-auto">
+                  重置筛选
+                </Button>
+             </div>
+
+             <div className="flex items-center justify-between">
+                <div className="relative w-64">
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input placeholder="搜索生效价格..." className="pl-8" />
+                </div>
+                <Button variant="outline">
+                  <Download className="mr-2 h-4 w-4" /> 导出价目表
+                </Button>
+             </div>
           </div>
           <Card className="flex-1 overflow-hidden flex flex-col">
             <CardHeader className="flex-shrink-0">
@@ -485,7 +455,7 @@ export default function ProductPricing() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {finishedGoodsData.map((item) => (
+                      {filteredFinishedGoodsData.map((item) => (
                         <TableRow key={item.id}>
                           {/* 承运区间 */}
                           <TableCell>{item.originCountry}</TableCell>

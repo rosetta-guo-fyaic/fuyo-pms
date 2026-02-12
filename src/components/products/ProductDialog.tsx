@@ -172,7 +172,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
             <TabsContent value="basic" className="mt-0 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="productCode">产品代码 (Product Code)</Label>
+                  <Label htmlFor="productCode">产品代码</Label>
                   <Input
                     id="productCode"
                     value={formData.productCode}
@@ -217,7 +217,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>归属主体 (Owner Tenant)</Label>
+                  <Label>归属主体</Label>
                   <Select
                     value={formData.ownerTenant}
                     onValueChange={(v) => setFormData({ ...formData, ownerTenant: v })}
@@ -227,17 +227,17 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Didadi">嘀嗒嘀 (Didadi)</SelectItem>
-                      <SelectItem value="Wanma">万马 (Wanma)</SelectItem>
-                      <SelectItem value="Hengyang">恒洋 (Hengyang)</SelectItem>
-                      <SelectItem value="Space">斯贝斯 (Space)</SelectItem>
-                      <SelectItem value="Kaopu">靠谱物流 (Kaopu)</SelectItem>
+                      <SelectItem value="Didadi">嘀嗒嘀</SelectItem>
+                      <SelectItem value="Wanma">万马</SelectItem>
+                      <SelectItem value="Hengyang">恒洋</SelectItem>
+                      <SelectItem value="Space">斯贝斯</SelectItem>
+                      <SelectItem value="Kaopu">靠谱物流</SelectItem>
                       <SelectItem value="CCC">CCC</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>归属部门 (Owner Dept)</Label>
+                  <Label>归属部门</Label>
                   <Select
                     value={formData.ownerDept}
                     onValueChange={(v) => setFormData({ ...formData, ownerDept: v })}
@@ -283,7 +283,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
             <TabsContent value="specs" className="mt-0 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>运输方式 (Transport Mode)</Label>
+                  <Label>运输方式</Label>
                   <Select
                     value={formData.transportMode}
                     onValueChange={(v: any) => setFormData({ ...formData, transportMode: v })}
@@ -293,16 +293,16 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Sea">海运 (Sea)</SelectItem>
-                      <SelectItem value="Air">空运 (Air)</SelectItem>
-                      <SelectItem value="Rail">铁路 (Rail)</SelectItem>
-                      <SelectItem value="Truck">陆运 (Truck)</SelectItem>
-                      <SelectItem value="Multi">多式联运 (Multi)</SelectItem>
+                      <SelectItem value="Sea">海运</SelectItem>
+                      <SelectItem value="Air">空运</SelectItem>
+                      <SelectItem value="Rail">铁路</SelectItem>
+                      <SelectItem value="Truck">陆运</SelectItem>
+                      <SelectItem value="Multi">多式联运</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>贸易条款 (Incoterms)</Label>
+                  <Label>贸易条款</Label>
                   <Select
                     value={formData.incoterms}
                     onValueChange={(v: any) => setFormData({ ...formData, incoterms: v })}
@@ -320,7 +320,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>计费单位 (Unit)</Label>
+                  <Label>计费单位</Label>
                   <Select
                     value={formData.unit}
                     onValueChange={(v: any) => setFormData({ ...formData, unit: v })}
@@ -332,8 +332,8 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                     <SelectContent>
                       <SelectItem value="CBM">CBM (立方米)</SelectItem>
                       <SelectItem value="KG">KG (公斤)</SelectItem>
-                      <SelectItem value="Pallet">Pallet (托盘)</SelectItem>
-                      <SelectItem value="Truck">Truck (整车)</SelectItem>
+                      <SelectItem value="Pallet">托盘</SelectItem>
+                      <SelectItem value="Truck">整车</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -343,7 +343,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>起运区域 (Origin Region)</Label>
+                  <Label>起运区域</Label>
                   <div className="flex flex-wrap gap-2">
                     {formData.originRegion.map((region) => (
                       <Badge key={region} variant="secondary" className="gap-1">
@@ -368,7 +368,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>目的区域 (Dest Region)</Label>
+                  <Label>目的区域</Label>
                   <div className="flex flex-wrap gap-2">
                     {formData.destRegion.map((region) => (
                       <Badge key={region} variant="secondary" className="gap-1">
@@ -393,7 +393,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>货物类型 (Cargo Type)</Label>
+                  <Label>货物类型</Label>
                   <div className="flex flex-wrap gap-2">
                     {formData.cargoType.map((type) => (
                       <Badge key={type} variant="outline" className="gap-1">
@@ -425,14 +425,14 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
                     <Link2 className="h-4 w-4" />
-                    组装规则 (Assembly Rules) - 产品调用底层资源池的"配方"
+                    组装规则 (产品配方)
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {formData.assemblyRules.map((rule, index) => (
                     <div key={index} className="grid grid-cols-5 gap-2 p-3 bg-muted/50 rounded-lg">
                       <div className="space-y-1">
-                        <span className="text-xs text-muted-foreground">阶段 Stage</span>
+                        <span className="text-xs text-muted-foreground">阶段</span>
                         <p className="text-sm font-medium">{rule.stage}</p>
                       </div>
                       <div className="space-y-1">
@@ -440,11 +440,11 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                         <p className="text-sm font-medium">{rule.poolType}</p>
                       </div>
                       <div className="space-y-1 col-span-2">
-                        <span className="text-xs text-muted-foreground">Pool Key 引用</span>
+                        <span className="text-xs text-muted-foreground">资源池引用</span>
                         <p className="text-sm font-mono text-accent">{rule.poolKeyRef}</p>
                       </div>
                       <div className="space-y-1">
-                        <span className="text-xs text-muted-foreground">成本占比</span>
+                        <span className="text-xs text-muted-foreground">成本分摊</span>
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-medium">{rule.costAllocation}</span>
                           {rule.mustUseInternal && (
@@ -467,17 +467,26 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-2">
                     <FileText className="h-4 w-4" />
-                    关联SOP (Linked SOP)
+                    关联SOP
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="font-mono">
-                      {formData.linkedSOP}
-                    </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      欧洲海运拼箱标准流程 V2.0
-                    </span>
+                    {formData.linkedSOP ? (
+                      <>
+                        <Badge variant="secondary" className="font-mono">
+                          {formData.linkedSOP}
+                        </Badge>
+                        <span className="text-sm text-muted-foreground">
+                          {/* Placeholder for SOP name lookup */}
+                          标准作业流程
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground italic">
+                        暂未关联SOP
+                      </span>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -486,7 +495,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
             <TabsContent value="sla" className="mt-0 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>预计时效 (Est Transit Time)</Label>
+                  <Label>预计时效</Label>
                   <Input
                     value={formData.estTransitTime}
                     onChange={(e) => setFormData({ ...formData, estTransitTime: e.target.value })}
@@ -495,7 +504,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>时效基准 (Time Benchmark)</Label>
+                  <Label>时效基准</Label>
                   <Select
                     value={formData.timeBenchmark}
                     onValueChange={(v: any) => setFormData({ ...formData, timeBenchmark: v })}
@@ -511,7 +520,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
                   </Select>
                 </div>
                 <div className="space-y-2 col-span-2">
-                  <Label>截单时间 (Cut Off Time)</Label>
+                  <Label>截单时间</Label>
                   <Input
                     value={formData.cutOffTime}
                     onChange={(e) => setFormData({ ...formData, cutOffTime: e.target.value })}
@@ -541,19 +550,19 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
             <TabsContent value="commercial" className="mt-0 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>定价逻辑 (Pricing Logic)</Label>
+                  <Label>定价逻辑</Label>
                   <Select disabled={isViewMode}>
                     <SelectTrigger>
                       <SelectValue placeholder="成本加成" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="cost_plus">成本加成 (Cost Plus)</SelectItem>
+                      <SelectItem value="cost_plus">成本加成</SelectItem>
                       <SelectItem value="market_price">市场一口价</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>最低毛利 (Min Margin Rate)</Label>
+                  <Label>最低毛利</Label>
                   <Input
                     value={formData.minMarginRate}
                     onChange={(e) => setFormData({ ...formData, minMarginRate: e.target.value })}
@@ -564,7 +573,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
               </div>
 
               <div className="space-y-2">
-                <Label>销售渠道 (Sales Channel)</Label>
+                <Label>销售渠道</Label>
                 <div className="flex flex-wrap gap-2">
                   {formData.salesChannel.map((channel) => (
                     <Badge key={channel} variant="secondary" className="gap-1">
@@ -590,7 +599,7 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
               </div>
 
               <div className="space-y-2">
-                <Label>黑名单 (Blacklist)</Label>
+                <Label>黑名单</Label>
                 <Textarea
                   placeholder="禁止销售给特定客户..."
                   disabled={isViewMode}

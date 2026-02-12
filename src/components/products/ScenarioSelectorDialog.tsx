@@ -31,7 +31,7 @@ export function ScenarioSelectorDialog({
   const [category, setCategory] = useState<"TRANSPORT" | "NODE" | "DOCUMENTATION" | null>(null);
   
   // Transport specific state
-  const [orgType, setOrgType] = useState("FCL");
+  const [orgType, setOrgType] = useState("整柜");
   const [transportMode, setTransportMode] = useState("SEA");
   const [crossBorder, setCrossBorder] = useState("CROSS_BORDER");
 
@@ -112,7 +112,7 @@ export function ScenarioSelectorDialog({
               <div className="space-y-3">
                 <Label>组织形式</Label>
                 <div className="grid grid-cols-4 gap-2">
-                  {["FCL", "LCL", "FTL", "LTL"].map((type) => (
+                  {["整柜", "拼箱", "整车", "零担"].map((type) => (
                     <SelectionCard
                       key={type}
                       label={type}
@@ -128,10 +128,10 @@ export function ScenarioSelectorDialog({
                 <Label>运输方式</Label>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { id: "SEA", label: "Sea", icon: Ship },
-                    { id: "AIR", label: "Air", icon: Plane },
-                    { id: "RAIL", label: "Rail", icon: Train },
-                    { id: "TRUCK", label: "Truck", icon: Truck },
+                    { id: "SEA", label: "海运", icon: Ship },
+                    { id: "AIR", label: "空运", icon: Plane },
+                    { id: "RAIL", label: "铁路", icon: Train },
+                    { id: "TRUCK", label: "陆运", icon: Truck },
                   ].map((mode) => (
                     <SelectionCard
                       key={mode.id}
@@ -149,8 +149,8 @@ export function ScenarioSelectorDialog({
                 <Label>跨境属性</Label>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { id: "CROSS_BORDER", label: "Cross-border (跨境)" },
-                    { id: "DOMESTIC", label: "Domestic (国内)" },
+                    { id: "CROSS_BORDER", label: "跨境" },
+                    { id: "DOMESTIC", label: "国内" },
                   ].map((attr) => (
                     <SelectionCard
                       key={attr.id}
@@ -172,7 +172,7 @@ export function ScenarioSelectorDialog({
             </Button>
           )}
           <Button onClick={step === 1 ? handleNext : handleConfirm} disabled={step === 1 && !category}>
-            {step === 1 ? (category === "TRANSPORT" ? "下一步" : "确定") : "确定"}
+            {step === 1 ? (category === "TRANSPORT" ? "下一步" : "确定") : "确定创建"}
           </Button>
         </DialogFooter>
       </DialogContent>

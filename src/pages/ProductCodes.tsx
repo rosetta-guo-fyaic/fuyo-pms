@@ -51,6 +51,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { 
@@ -167,6 +169,13 @@ export default function ProductCodes() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [generatorOpen, setGeneratorOpen] = useState(false);
   const [generatedCode, setGeneratedCode] = useState("");
+  const [detailDialogOpen, setDetailDialogOpen] = useState(false);
+  const [selectedCode, setSelectedCode] = useState<ProductCode | null>(null);
+
+  const handleViewDetail = (code: ProductCode) => {
+    setSelectedCode(code);
+    setDetailDialogOpen(true);
+  };
 
   const filteredCodes = productCodes.filter((pc) => {
     const matchesSearch =
@@ -345,7 +354,7 @@ export default function ProductCodes() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="gap-2">
+                          <DropdownMenuItem className="gap-2" onClick={() => handleViewDetail(pc)}>
                             <Eye className="h-4 w-4" />
                             查看详情
                           </DropdownMenuItem>
@@ -372,6 +381,123 @@ export default function ProductCodes() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Detail Dialog */}
+      <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
+        <DialogContent className="max-w-5xl w-full h-[85vh] overflow-hidden flex flex-col p-0">
+          <div className="px-6 py-4 border-b">
+             <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <CheckCircle2 className="h-5 w-5 text-primary" />
+                  </div>
+                  {selectedCode?.marketingName}
+                </DialogTitle>
+                <DialogDescription className="font-mono flex items-center gap-2">
+                   <span>{selectedCode?.systemCode}</span>
+                   {selectedCode && (
+                     <Badge variant="outline" className={statusConfig[selectedCode.status].className}>
+                       {statusConfig[selectedCode.status].label}
+                     </Badge>
+                   )}
+                </DialogDescription>
+             </DialogHeader>
+          </div>
+          
+          {selectedCode && (
+            <Tabs defaultValue="overview" className="flex-1 overflow-hidden flex flex-col">
+              <div className="px-6 pt-2">
+                <TabsList className="w-full justify-start">
+                  <TabsTrigger value="overview">概览</TabsTrigger>
+                  <TabsTrigger value="parameters">详细参数</TabsTrigger>
+                  <TabsTrigger value="relations">关联信息</TabsTrigger>
+                </TabsList>
+              </div>
+              
+              <ScrollArea className="flex-1 w-full">
+                <div className="p-6">
+                  <TabsContent value="overview" className="space-y-4 m-0">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">基本信息</CardTitle>
+                      </CardHeader>
+                      <CardContent className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label className="text-muted-foreground">状态</Label>
+                          <div className="mt-1 flex items-center gap-2">
+                             <Badge variant="outline" className={statusConfig[selectedCode.status].className}>
+                                {statusConfig[selectedCode.status].label}
+                             </Badge>
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-muted-foreground">负责人</Label>
+                          <p className="mt-1 font-medium">{selectedCode.owner}</p>
+                        </div>
+                         <div>
+                          <Label className="text-muted-foreground">创建时间</Label>
+                          <p className="mt-1 font-medium">{selectedCode.createdAt}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                  
+                  <TabsContent value="parameters" className="space-y-4 m-0">
+                    <Card>
+                      <CardHeader>
+                         <CardTitle className="text-base">运输配置</CardTitle>
+                      </CardHeader>
+                      <CardContent className="grid grid-cols-2 gap-4">
+                        <div>
+                           <Label className="text-muted-foreground">运输方式</Label>
+                           <div className="mt-1 flex items-center gap-2">
+                              <Badge variant="secondary">{selectedCode.transportMode}</Badge>
+                           </div>
+                        </div>
+                        <div>
+                           <Label className="text-muted-foreground">贸易条款</Label>
+                           <p className="mt-1 font-medium">{selectedCode.incoterms}</p>
+                        </div>
+                        <div>
+                           <Label className="text-muted-foreground">装载形态</Label>
+                           <p className="mt-1 font-medium">{selectedCode.loadForm}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="relations" className="space-y-4 m-0">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-base">关联引用</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <Label className="text-muted-foreground">白皮书引用</Label>
+                          <div className="mt-1 flex items-center gap-2 p-2 border rounded-md bg-muted/30">
+                            <Link2 className="h-4 w-4 text-primary" />
+                            <span className="font-mono">{selectedCode.whitepaperRef}</span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="p-4 border rounded-md text-center">
+                              <div className="text-2xl font-bold">{selectedCode.linkedPoolKeys}</div>
+                              <div className="text-sm text-muted-foreground">关联 PoolKeys</div>
+                           </div>
+                           <div className="p-4 border rounded-md text-center">
+                              <div className="text-2xl font-bold">{selectedCode.linkedOrders}</div>
+                              <div className="text-sm text-muted-foreground">关联订单</div>
+                           </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </div>
+              </ScrollArea>
+            </Tabs>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Code Generator Dialog */}
       <Dialog open={generatorOpen} onOpenChange={setGeneratorOpen}>

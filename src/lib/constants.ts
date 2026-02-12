@@ -61,10 +61,10 @@ export const SERVICE_SCOPES: ServiceCategory[] = [
   {
     name: "服务范围（本国）",
     items: [
-      { code: "DOOR-CFS", name: "门到仓" },
-      { code: "DOOR-DOOR", name: "门到门" },
-      { code: "CFS-CFS", name: "仓到仓" },
-      { code: "CFS-DOOR", name: "仓到门" },
+      { code: "DOOR-CFS-LOCAL", name: "门到仓" },
+      { code: "DOOR-DOOR-LOCAL", name: "门到门" },
+      { code: "CFS-CFS-LOCAL", name: "仓到仓" },
+      { code: "CFS-DOOR-LOCAL", name: "仓到门" },
       { code: "DOOR-POL", name: "门到起运港", description: "出口集装箱拖车专用" },
       { code: "POD-DOOR", name: "目的港到门", description: "进口集装箱拖车专用" },
     ],
@@ -98,6 +98,13 @@ export const REGIONS: DictionaryItem[] = [
   { name: "北美", code: "NA" },
   { name: "亚太", code: "APAC" },
   { name: "拉美", code: "LATAM" },
+];
+
+// 派送方式
+export const DELIVERY_MODES: DictionaryItem[] = [
+  { name: "卡派", code: "TRUCK" },
+  { name: "快递", code: "EXPRESS" },
+  { name: "自提", code: "PICKUP" },
 ];
 
 // 贸易条款
