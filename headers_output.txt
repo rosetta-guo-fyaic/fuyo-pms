@@ -1,0 +1,31 @@
+Columns found:
+- 承运区间
+- Unnamed: 1
+- Unnamed: 2
+- Unnamed: 3
+- 承运人信息
+- Unnamed: 5
+- Unnamed: 6
+- Unnamed: 7
+- 价格信息
+- Unnamed: 9
+- Unnamed: 10
+- Unnamed: 11
+- Unnamed: 12
+- Unnamed: 13
+- 库存状态
+- Unnamed: 15
+- Unnamed: 16
+- 限制条件
+- Unnamed: 18
+- Unnamed: 19
+- Unnamed: 20
+- Unnamed: 21
+- 时效性
+- Unnamed: 23
+- 产品归属
+- Unnamed: 25
+- Unnamed: 26
+
+First row data sample:
+{'承运区间': '起运国', 'Unnamed: 1': '起运港', 'Unnamed: 2': '目的国', 'Unnamed: 3': '目的港', '承运人信息': '联盟', 'Unnamed: 5': '船公司', 'Unnamed: 6': '航线代码', 'Unnamed: 7': '船名航次', '价格信息': "20'GP", 'Unnamed: 9': "40'GP", 'Unnamed: 10': "40'HQ", 'Unnamed: 11': '其他', 'Unnamed: 12': '本地费用', 'Unnamed: 13': '备注', '库存状态': '库存', 'Unnamed: 15': '推荐指数', 'Unnamed: 16': '备注', '限制条件': '接货偏好', 'Unnamed: 18': '抬头限制', 'Unnamed: 19': '出单限制', 'Unnamed: 20': '接货限制', 'Unnamed: 21': '备注', '时效性': '时效状态', 'Unnamed: 23': '有效期', '产品归属': '运营Owner', 'Unnamed: 25': '产品Owner', 'Unnamed: 26': '更新时间'}

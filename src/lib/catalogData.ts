@@ -91,7 +91,7 @@ export const catalogData: ProductCatalogItem[] = [
     "product_owner": "Jason",
     "update_time": "自动抓取录入时间",
     "product_code": "自动生成",
-    "whitepaper": null,
+    "whitepaper": "WP-US-LINE-SPECIAL",
     "transport_mode": "SEA"
   },
   {
@@ -395,7 +395,7 @@ export const catalogData: ProductCatalogItem[] = [
     "product_owner": "Kama",
     "update_time": "2026-02-12",
     "product_code": null,
-    "whitepaper": null,
+    "whitepaper": "SPS-TRUCK-LTL-RUS",
     "transport_mode": "TRUCK"
   }
 ];

@@ -1,7 +1,18 @@
 
 import { ProcessingItem, RawMaterialItem, FinishedGoodsItem } from './pricingTypes';
+import { usPricingData } from './usPricingData';
+
+// Map US Pricing Data to Finished Goods (Apply Adjustments)
+const usFinishedGoodsData: FinishedGoodsItem[] = usPricingData.map(item => ({
+  ...item,
+  price20GP: item.price20GP + item.adj20GP,
+  price40GP: item.price40GP + item.adj40GP,
+  price40HQ: item.price40HQ + item.adj40HQ,
+  localCharge: item.localCharge + item.adjLocalCharge,
+}));
 
 export const finishedGoodsData: FinishedGoodsItem[] = [
+  ...usFinishedGoodsData,
   {
     "id": "FG-001",
     "originCountry": "GBR",
@@ -203,6 +214,7 @@ export const finishedGoodsData: FinishedGoodsItem[] = [
 ];
 
 export const processingData: ProcessingItem[] = [
+  ...usPricingData,
   {
     "id": "PR-001",
     "originCountry": "GBR",

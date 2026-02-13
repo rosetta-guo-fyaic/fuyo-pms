@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { 
   Search, 
   Plus, 
@@ -43,6 +44,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useNavigate } from "react-router-dom";
 
 import { 
   Whitepaper, 
@@ -50,15 +52,18 @@ import {
   whitepapers as initialWhitepapers, 
   defaultContent 
 } from "@/lib/productData";
+import { catalogData, ProductCatalogItem } from "@/lib/catalogData";
 
 const statusConfig = {
-  draft: { label: "草稿", className: "bg-muted text-muted-foreground" },
+  draft: { label: "待审计", className: "bg-muted text-muted-foreground" },
   active: { label: "生效中", className: "bg-success/10 text-success" },
   deprecated: { label: "已废止", className: "bg-destructive/10 text-destructive" },
   frozen: { label: "已冻结", className: "bg-warning/10 text-warning" },
 };
 
 export default function Whitepaper() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedWhitepaper, setSelectedWhitepaper] = useState<Whitepaper | null>(null);
@@ -67,6 +72,40 @@ export default function Whitepaper() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingWhitepaper, setEditingWhitepaper] = useState<Whitepaper | null>(null);
   const [whitepapers, setWhitepapers] = useState<Whitepaper[]>(initialWhitepapers);
+  const [products, setProducts] = useState<ProductCatalogItem[]>(catalogData);
+  const [priceEditDialogOpen, setPriceEditDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<ProductCatalogItem | null>(null);
+  const [newPrice, setNewPrice] = useState("");
+
+  const handlePriceEdit = (product: ProductCatalogItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingProduct(product);
+    setNewPrice(product.price_cbm.toString());
+    setPriceEditDialogOpen(true);
+  };
+
+  const handlePriceSave = () => {
+    if (!editingProduct) return;
+    
+    setProducts(products.map(p => 
+      p.id === editingProduct.id 
+        ? { ...p, price_cbm: Number(newPrice) } 
+        : p
+    ));
+    setPriceEditDialogOpen(false);
+    setEditingProduct(null);
+  };
+
+  useEffect(() => {
+    const code = searchParams.get('code');
+    if (code) {
+      const wp = whitepapers.find(w => w.code === code);
+      if (wp) {
+        setSelectedWhitepaper(wp);
+        setDetailDialogOpen(true);
+      }
+    }
+  }, [searchParams, whitepapers]);
 
   const filteredWhitepapers = whitepapers.filter((wp) => {
     const matchesSearch =
@@ -271,11 +310,11 @@ export default function Whitepaper() {
           </div>
           
           {selectedWhitepaper && (
-            <Tabs key={selectedWhitepaper.id} defaultValue="content" className="flex-1 overflow-hidden flex flex-col">
+            <Tabs key={selectedWhitepaper.id} defaultValue="overview" className="flex-1 overflow-hidden flex flex-col">
               <div className="px-6 pt-2">
                 <TabsList className="w-full justify-start">
-                  <TabsTrigger value="content">正文</TabsTrigger>
                   <TabsTrigger value="overview">概览</TabsTrigger>
+                  <TabsTrigger value="content">正文</TabsTrigger>
                   <TabsTrigger value="versions">版本历史</TabsTrigger>
                   <TabsTrigger value="links">关联产品</TabsTrigger>
                 </TabsList>
@@ -307,7 +346,28 @@ export default function Whitepaper() {
                           <Label className="text-muted-foreground">关联产品数</Label>
                           <p className="mt-1 font-medium">{selectedWhitepaper.linkedProducts} 个</p>
                         </div>
+                        <div>
+                          <Label className="text-muted-foreground">生效日期</Label>
+                          <p className="mt-1 font-medium">{selectedWhitepaper.effectiveDate || "-"}</p>
+                        </div>
+                        <div>
+                          <Label className="text-muted-foreground">关联产品编码</Label>
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {selectedWhitepaper.linkedProductCodes?.map(code => (
+                              <Badge key={code} variant="secondary" className="text-xs">{code}</Badge>
+                            )) || <span className="text-sm text-muted-foreground">-</span>}
+                          </div>
+                        </div>
                       </div>
+                      {selectedWhitepaper.previousVersion && (
+                        <div className="pt-2 border-t mt-2">
+                          <Label className="text-muted-foreground">上一版本</Label>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline">{selectedWhitepaper.previousVersion.version}</Badge>
+                            <span className="text-sm">{selectedWhitepaper.previousVersion.summary}</span>
+                          </div>
+                        </div>
+                      )}
                       <div>
                         <Label className="text-muted-foreground">描述</Label>
                         <p className="mt-1">{selectedWhitepaper.description}</p>
@@ -415,6 +475,42 @@ export default function Whitepaper() {
                         </CardContent>
                       </Card>
 
+                      {selectedWhitepaper.content.costStructure && (
+                        <Card>
+                          <CardHeader className="pb-2">
+                            <CardTitle className="text-base">成本拆解 (Cost Breakdown)</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="space-y-3 text-sm">
+                              <div>
+                                <div className="font-medium mb-1">头程费用</div>
+                                <p className="text-muted-foreground bg-muted/30 p-2 rounded">{selectedWhitepaper.content.costStructure.head}</p>
+                              </div>
+                              <div>
+                                <div className="font-medium mb-1">干线费用</div>
+                                <p className="text-muted-foreground bg-muted/30 p-2 rounded">{selectedWhitepaper.content.costStructure.trunk}</p>
+                              </div>
+                              <div>
+                                <div className="font-medium mb-1">尾程费用</div>
+                                <p className="text-muted-foreground bg-muted/30 p-2 rounded">{selectedWhitepaper.content.costStructure.tail}</p>
+                              </div>
+                              <div className="grid grid-cols-2 gap-4 pt-2">
+                                <div>
+                                  <span className="text-muted-foreground">汇率：</span>
+                                  <span className="font-mono">{selectedWhitepaper.content.costStructure.exchangeRate}</span>
+                                </div>
+                              </div>
+                              {selectedWhitepaper.content.costStructure.remarks && (
+                                <div className="text-xs text-muted-foreground pt-2 border-t">
+                                  <span className="font-medium">备注：</span>
+                                  {selectedWhitepaper.content.costStructure.remarks}
+                                </div>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
+
                       <Card>
                         <CardHeader className="pb-2">
                           <CardTitle className="text-base">服务承诺 (SLA)</CardTitle>
@@ -463,6 +559,36 @@ export default function Whitepaper() {
                           </div>
                         </CardContent>
                       </Card>
+
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base">尾端到门专项</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="text-sm">
+                            <span className="text-muted-foreground">选择规则：</span>
+                            {selectedWhitepaper.content.lastMile.selectionRule}
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base">会签信息</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div><span className="text-muted-foreground">产品负责人：</span>{selectedWhitepaper.content.countersign.productOwner}</div>
+                            <div><span className="text-muted-foreground">运营负责人：</span>{selectedWhitepaper.content.countersign.operationOwner}</div>
+                            <div><span className="text-muted-foreground">业务负责人：</span>{selectedWhitepaper.content.countersign.businessOwner}</div>
+                            <div><span className="text-muted-foreground">财务负责人：</span>{selectedWhitepaper.content.countersign.financeOwner}</div>
+                            <div><span className="text-muted-foreground">审计负责人：</span>{selectedWhitepaper.content.countersign.auditOwner}</div>
+                            <div className="col-span-2 pt-2 border-t mt-2">
+                              <span className="text-muted-foreground">发布范围：</span>{selectedWhitepaper.content.countersign.publishScope}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
                   )}
                 </TabsContent>
@@ -492,15 +618,100 @@ export default function Whitepaper() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="links" className="m-0">
-                  <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                    <p>暂无关联的具体产品配置</p>
-                  </div>
+                <TabsContent value="links" className="m-0 space-y-4">
+                  {products.filter(p => p.whitepaper === selectedWhitepaper.code).length > 0 ? (
+                    products.filter(p => p.whitepaper === selectedWhitepaper.code).map((product) => (
+                      <Card key={product.id} className="cursor-pointer hover:shadow-sm transition-shadow" onClick={() => navigate('/products')}>
+                        <CardContent className="p-4 flex items-center justify-between">
+                           <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="font-semibold text-sm">
+                                  {product.origin_country} - {product.dest_country} {product.transport_mode === 'SEA' ? '海运拼箱' : '卡航快运'}
+                                </span>
+                                <Badge variant={product.status === '生效中' || product.status === '有效' ? 'default' : 'secondary'} className="text-xs h-5">
+                                  {product.status}
+                                </Badge>
+                              </div>
+                              <div className="text-xs text-muted-foreground font-mono flex items-center gap-2">
+                                <span>{product.id}</span>
+                                <span>•</span>
+                                <span>{product.carrier}</span>
+                                <span>•</span>
+                                <span>{product.route_code}</span>
+                              </div>
+                           </div>
+                           <div className="flex items-center gap-6">
+                              <div className="text-right">
+                                <div className="font-medium text-sm">
+                                  {product.price_cbm} {product.price_unit}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  {product.transit_time}
+                                </div>
+                              </div>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-8 w-8"
+                                onClick={(e) => handlePriceEdit(product, e)}
+                              >
+                                <Edit className="h-4 w-4 text-muted-foreground" />
+                              </Button>
+                           </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 text-muted-foreground bg-muted/10 rounded-lg border border-dashed">
+                      <div className="p-3 bg-muted/20 rounded-full mb-3">
+                         <FileText className="h-6 w-6 opacity-40" />
+                      </div>
+                      <p className="font-medium mb-1">暂无关联的具体产品配置</p>
+                      <p className="text-xs opacity-70">请在产品目录中配置白皮书引用</p>
+                      <Button variant="outline" size="sm" className="mt-4" onClick={() => navigate('/products')}>
+                        前往产品目录配置
+                      </Button>
+                    </div>
+                  )}
                 </TabsContent>
                 </div>
               </ScrollArea>
             </Tabs>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={priceEditDialogOpen} onOpenChange={setPriceEditDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>编辑价格</DialogTitle>
+            <DialogDescription>
+              修改 {editingProduct?.id} 的基础运费价格
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="price" className="text-right">
+                价格
+              </Label>
+              <div className="col-span-3 relative">
+                <Input
+                  id="price"
+                  type="number"
+                  value={newPrice}
+                  onChange={(e) => setNewPrice(e.target.value)}
+                  className="pr-12"
+                />
+                <span className="absolute right-3 top-2.5 text-sm text-muted-foreground">
+                  {editingProduct?.price_unit}
+                </span>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPriceEditDialogOpen(false)}>取消</Button>
+            <Button onClick={handlePriceSave}>保存更改</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

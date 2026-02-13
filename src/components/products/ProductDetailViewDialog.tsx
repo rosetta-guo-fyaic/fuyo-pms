@@ -680,7 +680,7 @@ export function ProductDetailViewDialog({
                                     className="h-6 px-2 ml-auto text-muted-foreground hover:text-primary"
                                     onClick={() => {
                                       onOpenChange(false); // Close dialog
-                                      navigate('/product-whitepaper'); // Navigate to whitepaper page
+                                      navigate(`/products/specs?tab=whitepaper&code=${formData.whitepaper}`); // Navigate to whitepaper page
                                     }}
                                   >
                                     <ExternalLink className="h-3 w-3 mr-1" />

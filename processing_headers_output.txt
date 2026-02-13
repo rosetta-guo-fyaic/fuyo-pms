@@ -1,0 +1,92 @@
+Columns found (header=0):
+- 承运区间
+- Unnamed: 1
+- Unnamed: 2
+- Unnamed: 3
+- 承运人信息
+- Unnamed: 5
+- Unnamed: 6
+- Unnamed: 7
+- 价格信息
+- Unnamed: 9
+- Unnamed: 10
+- Unnamed: 11
+- Unnamed: 12
+- Unnamed: 13
+- Unnamed: 14
+- Unnamed: 15
+- Unnamed: 16
+- Unnamed: 17
+- 库存状态
+- Unnamed: 19
+- Unnamed: 20
+- Unnamed: 21
+- Unnamed: 22
+- 限制条件
+- Unnamed: 24
+- Unnamed: 25
+- Unnamed: 26
+- Unnamed: 27
+- 时效性
+- Unnamed: 29
+- 产品归属
+- Unnamed: 31
+- Unnamed: 32
+- 首选供应链
+- Unnamed: 34
+- Unnamed: 35
+- Unnamed: 36
+- Unnamed: 37
+- 发布状态
+- Unnamed: 39
+- Unnamed: 40
+- Unnamed: 41
+- Unnamed: 42
+
+First row data sample (header=0):
+{'承运区间': '起运国', 'Unnamed: 1': '起运港', 'Unnamed: 2': '目的国', 'Unnamed: 3': '目的港', '承运人信息': '联盟', 'Unnamed: 5': '船公司', 'Unnamed: 6': '航线代码', 'Unnamed: 7': '船名航次', '价格信息': "20'GP", 'Unnamed: 9': '调整', 'Unnamed: 10': "40'GP", 'Unnamed: 11': '调整', 'Unnamed: 12': "40'HQ", 'Unnamed: 13': '调整', 'Unnamed: 14': '其他', 'Unnamed: 15': '调整', 'Unnamed: 16': '本地费用', 'Unnamed: 17': '备注', '库存状态': '库存', 'Unnamed: 19': '推荐指数', 'Unnamed: 20': '备注', 'Unnamed: 21': '备注', 'Unnamed: 22': '备注', '限制条件': '接货偏好', 'Unnamed: 24': '抬头限制', 'Unnamed: 25': '出单限制', 'Unnamed: 26': '接货限制', 'Unnamed: 27': '备注', '时效性': '时效状态', 'Unnamed: 29': '有效期', '产品归属': '运营Owner', 'Unnamed: 31': '产品Owner', 'Unnamed: 32': '更新时间', '首选供应链': 'PK-Code', 'Unnamed: 34': '供应商代码', 'Unnamed: 35': '供应商简称', 'Unnamed: 36': '供应商级别', 'Unnamed: 37': '备注', '发布状态': '状态', 'Unnamed: 39': '对内发布', 'Unnamed: 40': '发布时间', 'Unnamed: 41': '对外发布', 'Unnamed: 42': '发布时间'}
+
+Columns found (header=1):
+- 起运国
+- 起运港
+- 目的国
+- 目的港
+- 联盟
+- 船公司
+- 航线代码
+- 船名航次
+- 20'GP
+- 调整
+- 40'GP
+- 调整.1
+- 40'HQ
+- 调整.2
+- 其他
+- 调整.3
+- 本地费用
+- 备注
+- 库存
+- 推荐指数
+- 备注.1
+- 备注.2
+- 备注.3
+- 接货偏好
+- 抬头限制
+- 出单限制
+- 接货限制
+- 备注.4
+- 时效状态
+- 有效期
+- 运营Owner
+- 产品Owner
+- 更新时间
+- PK-Code
+- 供应商代码
+- 供应商简称
+- 供应商级别
+- 备注.5
+- 状态
+- 对内发布
+- 发布时间
+- 对外发布
+- 发布时间.1

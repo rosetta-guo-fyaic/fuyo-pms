@@ -80,6 +80,18 @@ const INITIAL_CONSTRAINTS: OperationalConstraint[] = [
   { id: "c4", name: "周末收货", type: "time", description: "需要在周末或节假日进行收货操作", defaultValue: false, impactDescription: "需预约加班服务" },
 ];
 
+const getCountryAbbr = (code: string) => {
+  const map: Record<string, string> = {
+    "CN": "中",
+    "USA": "美",
+    "GBR": "英",
+    "DEU": "德",
+    "RUS": "俄",
+    "VNM": "越"
+  };
+  return map[code] || code;
+};
+
 export default function Products() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("product-list");
@@ -95,8 +107,8 @@ export default function Products() {
       return {
         id: `catalog-${index}`, // Ensure ID is consistent
         marketingName: transportMode === "SEA"
-          ? `${item.origin_country}-${item.dest_country} 海运拼箱`
-          : `${item.origin_country}-${item.dest_country} 卡航快运`,
+          ? `${getCountryAbbr(item.origin_country)}${getCountryAbbr(item.dest_country)}海运拼箱`
+          : `${getCountryAbbr(item.origin_country)}${getCountryAbbr(item.dest_country)}卡航快运`,
         productCode: item.product_code || `PC-${item.origin_country}-${item.dest_country}-${transportMode}`,
         productType: "TRANSPORT" as const,
         statusTag: (item.status === "生效中" || item.status === "有效") ? "active" : "draft" as "active" | "draft",
@@ -231,7 +243,7 @@ export default function Products() {
                     <SelectContent>
                       <SelectItem value="all">全部运输方式</SelectItem>
                       {TRANSPORT_MODES.map(mode => (
-                        <SelectItem key={mode.value} value={mode.value}>{mode.label}</SelectItem>
+                        <SelectItem key={mode.code} value={mode.code}>{mode.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -244,7 +256,7 @@ export default function Products() {
                     <SelectContent>
                       <SelectItem value="all">全部类型</SelectItem>
                       {LOAD_TYPES.map(type => (
-                        <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                        <SelectItem key={type.code} value={type.code}>{type.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -256,8 +268,13 @@ export default function Products() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">全部区间</SelectItem>
-                      {SERVICE_SCOPES.map(scope => (
-                        <SelectItem key={scope.value} value={scope.value}>{scope.label}</SelectItem>
+                      {SERVICE_SCOPES.map(group => (
+                        <SelectGroup key={group.name}>
+                          <SelectLabel>{group.name}</SelectLabel>
+                          {group.items.map(item => (
+                            <SelectItem key={item.code} value={item.code}>{item.name}</SelectItem>
+                          ))}
+                        </SelectGroup>
                       ))}
                     </SelectContent>
                   </Select>
@@ -273,7 +290,7 @@ export default function Products() {
                         <SelectContent>
                           <SelectItem value="all">全部派送</SelectItem>
                           {DELIVERY_MODES.map(mode => (
-                            <SelectItem key={mode.value} value={mode.value}>{mode.label}</SelectItem>
+                            <SelectItem key={mode.code} value={mode.code}>{mode.name}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -298,7 +315,6 @@ export default function Products() {
                   <TableRow>
                     <TableHead className="w-[300px]">产品名称</TableHead>
                     <TableHead>产品编码</TableHead>
-                    <TableHead>运输方式</TableHead>
                     <TableHead>起运地</TableHead>
                     <TableHead>目的地</TableHead>
                     <TableHead>参考时效</TableHead>
@@ -320,12 +336,6 @@ export default function Products() {
                         </div>
                       </TableCell>
                       <TableCell className="font-mono text-xs">{product.productCode}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline">{product.transportMode}</Badge>
-                          <Badge variant="secondary" className="text-xs">{product.loadType}</Badge>
-                        </div>
-                      </TableCell>
                       <TableCell>{product.origin_country} ({product.origin_port})</TableCell>
                       <TableCell>{product.dest_country} ({product.dest_region})</TableCell>
                       <TableCell>{product.transit_time}</TableCell>
