@@ -125,6 +125,27 @@ export default function Whitepaper() {
     setEditDialogOpen(true);
   };
 
+  const handleCreateNew = () => {
+    // Create a new empty whitepaper object
+    const newWhitepaper: Whitepaper = {
+      id: `new-${Date.now()}`,
+      code: "WP-NEW",
+      name: "新建产品白皮书",
+      version: "V1.0",
+      status: "draft",
+      owner: "当前用户",
+      ownerDept: "B2B产品中心",
+      linkedProducts: 0,
+      lastUpdated: new Date().toISOString().split('T')[0],
+      description: "请编辑白皮书描述...",
+      content: defaultContent,
+      versions: [],
+    };
+    
+    setSelectedWhitepaper(newWhitepaper);
+    setDetailDialogOpen(true);
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Page Header */}
@@ -135,7 +156,7 @@ export default function Whitepaper() {
             产品白皮书是系统的"宪法"，定义产品的服务边界、组装规则、SLA和定价逻辑
           </p>
         </div>
-        <Button className="gap-2" onClick={() => setCreateDialogOpen(true)}>
+        <Button className="gap-2" onClick={handleCreateNew}>
           <Plus className="h-4 w-4" />
           新建白皮书
         </Button>

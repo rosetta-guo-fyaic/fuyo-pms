@@ -161,7 +161,7 @@ export default function PoolKeys() {
       {/* Page Header */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">PoolKey管理</h1>
+          <h1 className="page-title">组装池管理</h1>
           <p className="page-description">
             管理组装池编码，包含LCL动态池和FCL固定批次
           </p>

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, Filter, Plus, MoreHorizontal, Eye, Edit, Trash2, FileText, Box, Settings, Sliders, Truck, Package, Clock, AlertCircle } from "lucide-react";
+import { Search, Filter, Plus, MoreHorizontal, Eye, Edit, Trash2, FileText, Box, Settings, Sliders, Truck, Package, Clock, AlertCircle, ArrowRight, Calendar as CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +38,7 @@ import { ProductDetailViewDialog } from "@/components/products/ProductDetailView
 import { TRANSPORT_MODES, LOAD_TYPES, SERVICE_SCOPES, DELIVERY_MODES } from "@/lib/constants";
 import { catalogData, ProductCatalogItem } from "@/lib/catalogData";
 import { useNavigate } from "react-router-dom";
+import { SKUScheduleBoard } from "@/components/products/SKUScheduleBoard";
 
 // Use the exact interface from catalogData as the source of truth
 type ProductListItem = ProductCatalogItem & {
@@ -80,35 +81,67 @@ const INITIAL_CONSTRAINTS: OperationalConstraint[] = [
   { id: "c4", name: "周末收货", type: "time", description: "需要在周末或节假日进行收货操作", defaultValue: false, impactDescription: "需预约加班服务" },
 ];
 
-const getCountryAbbr = (code: string) => {
+const getCountryName = (code: string) => {
   const map: Record<string, string> = {
     "CN": "中",
+    "CHN": "中",
     "USA": "美",
+    "US": "美",
     "GBR": "英",
+    "UK": "英",
     "DEU": "德",
     "RUS": "俄",
-    "VNM": "越"
+    "VNM": "越",
+    "EU": "欧"
   };
   return map[code] || code;
+};
+
+const getTransportModeName = (mode: string) => {
+  const map: Record<string, string> = {
+    "SEA": "海运",
+    "AIR": "空运",
+    "RAIL": "铁路",
+    "TRUCK": "卡航",
+    "MULTI": "联运"
+  };
+  return map[mode] || mode;
 };
 
 export default function Products() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("product-list");
+  
   const [products, setProducts] = useState<ProductListItem[]>(() => 
     catalogData.map((item, index) => {
-      const isUS = item.dest_country === "USA";
+      const isUS = item.dest_country === "USA" || item.dest_country === "US";
       // Infer attributes based on data characteristics
       // Priority: use item.transport_mode if available
-      const transportMode = item.transport_mode || (isUS ? "SEA" : "TRUCK");
+      const transportModeMap: Record<string, string> = { '美森': 'SEA', 'Sea': 'SEA', 'TRUCK': 'TRUCK' };
+      const transportMode = item.transport_mode || transportModeMap[item.carrier] || (isUS ? "SEA" : "TRUCK");
       const loadType = transportMode === "SEA" ? "LCL" : "LTL";
       const serviceScope = "DOOR-DOOR"; // Simplified for demo as per user request
       
+      // Generate Marketing Name
+      // Logic: [OriginCountry][DestCountry][TransportModeName][ServiceType]
+      // Example: 中美海运拼箱, 中欧卡航快运
+      const originName = getCountryName(item.origin_country);
+      const destName = getCountryName(item.dest_country);
+      const modeName = getTransportModeName(transportMode);
+      
+      let serviceType = "专线";
+      if (transportMode === "SEA") serviceType = "拼箱";
+      if (transportMode === "TRUCK") serviceType = "快运";
+      if (item.id.startsWith("GEN-NODE")) serviceType = "节点服务";
+      if (item.id.startsWith("GEN-DOC")) serviceType = "单证服务";
+
+      const marketingName = (item.id.startsWith("GEN-NODE") || item.id.startsWith("GEN-DOC"))
+        ? item.remarks // Use remarks for non-transport products as they are more descriptive
+        : `${originName}${destName}${modeName}${serviceType}`;
+
       return {
         id: `catalog-${index}`, // Ensure ID is consistent
-        marketingName: transportMode === "SEA"
-          ? `${getCountryAbbr(item.origin_country)}${getCountryAbbr(item.dest_country)}海运拼箱`
-          : `${getCountryAbbr(item.origin_country)}${getCountryAbbr(item.dest_country)}卡航快运`,
+        marketingName: marketingName,
         productCode: item.product_code || `PC-${item.origin_country}-${item.dest_country}-${transportMode}`,
         productType: "TRANSPORT" as const,
         statusTag: (item.status === "生效中" || item.status === "有效") ? "active" : "draft" as "active" | "draft",
@@ -227,6 +260,10 @@ export default function Products() {
             <Package className="h-4 w-4" />
             SKU 视图
           </TabsTrigger>
+          <TabsTrigger value="sku-schedule" className="gap-2">
+            <CalendarIcon className="h-4 w-4" />
+            SKU 调度台
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="product-list" className="space-y-4">
@@ -278,24 +315,6 @@ export default function Products() {
                       ))}
                     </SelectContent>
                   </Select>
-                  
-                  {/* Delivery Mode Filter (Optional - Hidden if space needed) */}
-                  {false && (
-                    <>
-                      <div className="h-4 w-[1px] bg-border mx-1" />
-                      <Select value={deliveryMode} onValueChange={setDeliveryMode}>
-                        <SelectTrigger className="w-[120px]">
-                          <SelectValue placeholder="派送方式" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">全部派送</SelectItem>
-                          {DELIVERY_MODES.map(mode => (
-                            <SelectItem key={mode.code} value={mode.code}>{mode.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </>
-                  )}
 
                   <div className="relative">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -314,7 +333,7 @@ export default function Products() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[300px]">产品名称</TableHead>
-                    <TableHead>产品编码</TableHead>
+                    <TableHead className="w-[350px]">产品编码</TableHead>
                     <TableHead>起运地</TableHead>
                     <TableHead>目的地</TableHead>
                     <TableHead>参考时效</TableHead>
@@ -362,6 +381,24 @@ export default function Products() {
 
         {/* SKU List Tab */}
         <TabsContent value="sku-list" className="mt-4">
+          <Card className="bg-blue-50/50 border-blue-100 mb-6">
+            <CardContent className="flex items-center justify-between p-6">
+              <div className="space-y-1">
+                <h3 className="font-semibold text-blue-900 flex items-center gap-2">
+                  <Package className="h-5 w-5" />
+                  SKU 调度与库存管理
+                </h3>
+                <p className="text-sm text-blue-700">
+                  需要进行 <b>排期管理</b>、<b>库存注入</b> 或 <b>滚单规则配置</b>？请前往独立的库存调度台。
+                </p>
+              </div>
+              <Button onClick={() => navigate("/products/inventory")} className="bg-blue-600 hover:bg-blue-700">
+                前往 SKU 调度台
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </CardContent>
+          </Card>
+
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             
             {/* Left: Operational Constraints Selector */}
@@ -477,6 +514,10 @@ export default function Products() {
               </Card>
             </div>
           </div>
+        </TabsContent>
+
+        <TabsContent value="sku-schedule" className="mt-4">
+           <SKUScheduleBoard />
         </TabsContent>
       </Tabs>
 

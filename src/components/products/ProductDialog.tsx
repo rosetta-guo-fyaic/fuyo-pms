@@ -173,13 +173,20 @@ export function ProductDialog({ open, onOpenChange, mode, product, onSave }: Pro
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="productCode">产品代码</Label>
-                  <Input
-                    id="productCode"
-                    value={formData.productCode}
-                    onChange={(e) => setFormData({ ...formData, productCode: e.target.value })}
-                    placeholder="如：P-EU-SEA-DDP-LCL"
-                    disabled={isViewMode}
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="productCode"
+                      value={formData.productCode}
+                      onChange={(e) => setFormData({ ...formData, productCode: e.target.value })}
+                      placeholder="如：P-EU-SEA-DDP-LCL"
+                      disabled={isViewMode}
+                    />
+                    {!isViewMode && (
+                      <Button variant="outline" size="icon" onClick={handleGenerateCode} title="自动生成编码">
+                        <History className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="productName">产品名称</Label>

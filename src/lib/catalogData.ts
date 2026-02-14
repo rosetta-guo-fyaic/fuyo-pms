@@ -55,7 +55,159 @@ export interface ProductCatalogItem {
   transport_mode?: string; // SEA or TRUCK
 }
 
-export const catalogData: ProductCatalogItem[] = [
+// Product Code Generation Helper
+const generateProductCode = (type: 'TRANSPORT' | 'NODE' | 'DOC', params: any) => {
+  if (type === 'TRANSPORT') {
+    // [Origin]-[Dest]-[LoadType]-[TransportMode]-[Service]-[Special]
+    const { origin, dest, loadType, transportMode, service, special } = params;
+    return `[${origin}]-[${dest}]-[${loadType}]-[${transportMode}]-[${service}]-[${special}]`;
+  }
+  if (type === 'NODE') {
+    // [Country]-[NodeCode]-[Operation]-[Type]
+    const { country, nodeCode, operation, type: opType } = params;
+    return `[${country}]-[${nodeCode}]-[${operation}]-[${opType}]`;
+  }
+  if (type === 'DOC') {
+    // [Country]-[Port]-[Type]-[Goods]
+    const { country, port, type: docType, goods } = params;
+    return `[${country}]-[${port}]-[${docType}]-[${goods}]`;
+  }
+  return "UNKNOWN-CODE";
+};
+
+const rawCatalogData: ProductCatalogItem[] = [
+  // New Generated Products based on rules
+  {
+    "id": "GEN-TRANS-001",
+    "origin_country": "CN",
+    "origin_port": "中国各港",
+    "dest_country": "US",
+    "dest_port": "全美",
+    "dest_region": "全美",
+    "alliance": "-",
+    "carrier": "多船司",
+    "route_code": "-",
+    "voyage": "-",
+    "delivery_mode": "DDP",
+    "price_cbm": 0,
+    "price_unit": "CBM",
+    "currency": "USD",
+    "customs_fee": 0,
+    "transit_time": "15-20天",
+    "compensation_time": "-",
+    "etd": "Daily",
+    "inventory_kg": 9999,
+    "inventory_cbm": 9999,
+    "recommendation_index": 10,
+    "remarks": "带电专线",
+    "cargo_preference": "带电产品",
+    "cutoff_order_time": "-",
+    "cutoff_warehouse_time": "-",
+    "loading_time": "-",
+    "issue_limit": "-",
+    "time_status": "有效",
+    "status": "有效",
+    "validity": "长期有效",
+    "ops_owner": "System",
+    "product_owner": "System",
+    "update_time": new Date().toISOString().split('T')[0],
+    "product_code": generateProductCode('TRANSPORT', {
+      origin: 'CN',
+      dest: 'US',
+      loadType: 'LCL',
+      transportMode: 'SEA',
+      service: 'DDP',
+      special: 'BAT'
+    }),
+    "whitepaper": "WP-US-BAT-SPECIAL",
+    "transport_mode": "SEA"
+  },
+  {
+    "id": "GEN-NODE-001",
+    "origin_country": "US",
+    "origin_port": "-",
+    "dest_country": "US",
+    "dest_port": "LAX01",
+    "dest_region": "美西",
+    "alliance": "-",
+    "carrier": "-",
+    "route_code": "-",
+    "voyage": "-",
+    "delivery_mode": "-",
+    "price_cbm": 0,
+    "price_unit": "Pallet",
+    "currency": "USD",
+    "customs_fee": 0,
+    "transit_time": "-",
+    "compensation_time": "-",
+    "etd": "-",
+    "inventory_kg": 0,
+    "inventory_cbm": 0,
+    "recommendation_index": 0,
+    "remarks": "库内托盘操作",
+    "cargo_preference": "-",
+    "cutoff_order_time": "-",
+    "cutoff_warehouse_time": "-",
+    "loading_time": "-",
+    "issue_limit": "-",
+    "time_status": "有效",
+    "status": "有效",
+    "validity": "长期有效",
+    "ops_owner": "Warehouse",
+    "product_owner": "Product",
+    "update_time": new Date().toISOString().split('T')[0],
+    "product_code": generateProductCode('NODE', {
+      country: 'US',
+      nodeCode: 'LAX01',
+      operation: 'WH_OP',
+      type: 'PALLET_IN'
+    }),
+    "whitepaper": "WP-US-WH-OPS",
+    "transport_mode": "WAREHOUSE"
+  },
+  {
+    "id": "GEN-DOC-001",
+    "origin_country": "CN",
+    "origin_port": "深圳",
+    "dest_country": "-",
+    "dest_port": "-",
+    "dest_region": "-",
+    "alliance": "-",
+    "carrier": "-",
+    "route_code": "-",
+    "voyage": "-",
+    "delivery_mode": "-",
+    "price_cbm": 0,
+    "price_unit": "Ticket",
+    "currency": "CNY",
+    "customs_fee": 350,
+    "transit_time": "1天",
+    "compensation_time": "-",
+    "etd": "-",
+    "inventory_kg": 0,
+    "inventory_cbm": 0,
+    "recommendation_index": 0,
+    "remarks": "普货报关",
+    "cargo_preference": "普货",
+    "cutoff_order_time": "-",
+    "cutoff_warehouse_time": "-",
+    "loading_time": "-",
+    "issue_limit": "-",
+    "time_status": "有效",
+    "status": "有效",
+    "validity": "长期有效",
+    "ops_owner": "Customs",
+    "product_owner": "Product",
+    "update_time": new Date().toISOString().split('T')[0],
+    "product_code": generateProductCode('DOC', {
+      country: 'CN',
+      port: 'SZX',
+      type: 'CUS_DEC',
+      goods: 'GENERAL'
+    }),
+    "whitepaper": "WP-CN-CUS-GEN",
+    "transport_mode": "CUSTOMS"
+  },
   {
     "id": "US-0",
     "origin_country": "CN",
@@ -399,3 +551,30 @@ export const catalogData: ProductCatalogItem[] = [
     "transport_mode": "TRUCK"
   }
 ];
+
+export const catalogData: ProductCatalogItem[] = rawCatalogData.map(item => {
+  // If it's already a generated item (starts with GEN-), keep it as is
+  if (item.id.startsWith("GEN-")) return item;
+
+  // For legacy items, generate the code dynamically
+  // Normalize fields for generation
+  const origin = item.origin_country === 'CHN' ? 'CN' : item.origin_country;
+  const dest = item.dest_country === 'USA' ? 'US' : (item.dest_country === '满洲里' ? 'RU' : item.dest_country);
+  
+  const transportModeMap: Record<string, string> = { '美森': 'SEA', 'Sea': 'SEA', 'TRUCK': 'TRUCK' };
+  const transportMode = item.transport_mode || transportModeMap[item.carrier] || 'UNK';
+  
+  const generatedCode = generateProductCode('TRANSPORT', {
+    origin,
+    dest,
+    loadType: (item.price_unit === 'Truck' || item.price_unit === 'Pallet') ? 'FTL' : 'LCL',
+    transportMode,
+    service: item.delivery_mode?.includes('卡派') ? 'DDP' : 'DDU',
+    special: item.cargo_preference?.includes('重货') ? 'HEAVY' : (item.cargo_preference?.includes('带电') ? 'BAT' : 'GEN')
+  });
+
+  return {
+    ...item,
+    product_code: generatedCode
+  };
+});
